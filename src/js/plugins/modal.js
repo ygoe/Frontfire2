@@ -448,10 +448,13 @@ F.modal = function (options) {
 			});
 		}
 
-		modalElement.F.on("close", () => {
-			modalElement.remove();
-			if (!buttonPressed)
-				resolve();
+		modalElement.F.on("close", event => {
+			// Don't react to bubbling close events from the content, e.g. a dropdown or timepicker
+			if (event.target === modalElement) {
+				modalElement.remove();
+				if (!buttonPressed)
+					resolve();
+			}
 		});
 
 		modalElement.F.frontfire();

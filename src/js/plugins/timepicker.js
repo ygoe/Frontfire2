@@ -487,6 +487,8 @@ function timePicker(options) {
 					partData.min = +match[5];
 				if (match[6])
 					partData.s = +match[6];
+				else if (match[5])   // Assume 0 seconds if minutes are also given because HTML input drops 0 seconds from the string value
+					partData.s = 0;
 				// Ignore (but accept) optional milliseconds
 			}
 			else if (match = value.match(/^([0-9]+):([0-9]+)(?::([0-9]+))?$/)) {

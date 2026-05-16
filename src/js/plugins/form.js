@@ -92,7 +92,7 @@ function repeatButton(options) {
 		// Assume pointerup when the button is disabled
 		// (Firefox 119 doesn't raise that event anymore! https://bugzilla.mozilla.org/show_bug.cgi?id=1864515)
 		button.F.observeDisabled(disabled => {
-			if (disabled)
+			if (disabled && button.classList.contains("ff-active"))
 				released();
 		});
 
@@ -284,19 +284,16 @@ function spinner(options) {
 				let value = parseFloat(input.value);
 				if (isNaN(value)) {
 					// Empty input can start in both directions, will be filled automatically
-					decButton.disabled = false;
-					incButton.disabled = false;
+					decButton.disabled = input.disabled;
+					incButton.disabled = input.disabled;
 				}
 				else {
 					let min = getFieldInfoNumber(input, "min");
 					let max = getFieldInfoNumber(input, "max");
 
-					decButton.disabled = min !== null && safeCompare(value, min) <= 0;
-					incButton.disabled = max !== null && safeCompare(value, max) >= 0;
+					decButton.disabled = min !== null && safeCompare(value, min) <= 0 || input.disabled;
+					incButton.disabled = max !== null && safeCompare(value, max) >= 0 || input.disabled;
 				}
-
-				decButton.disabled |= input.disabled;
-				incButton.disabled |= input.disabled;
 			};
 			updateButtons();
 
@@ -371,7 +368,8 @@ function toggleButton() {
 		button.classList.add("ff-toggle-button");
 		button.disabled = input.disabled;
 		button.innerHTML = content;
-		input.after(button);
+		// Insert the button before the input to allow correct styling of first button in a button group
+		input.before(button);
 		input.F.hide();
 		// Copy some CSS classes to the button
 		["narrow", "icon-only", "icon-right", "transparent", "dark", "not-dark"].forEach(clsName => {

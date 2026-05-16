@@ -301,11 +301,18 @@
 			other.updateHSL();
 		ratio = clamp1(ratio);
 
-		// If either color has no saturation, set its hue to the other's
-		if (color.s === 0 && other.s !== 0)
+		// If either color has no saturation, set its hue to the other's.
+		// If either color is black or white, set its saturation to the other's.
+		if (color.s === 0 && other.s !== 0) {
 			color.h = other.h;
-		if (other.s === 0 && color.s !== 0)
+			if ((color.l === 0 || color.l === 1) && color.s === 0 && other.s !== 0)
+				color.s = other.s;
+		}
+		if (other.s === 0 && color.s !== 0) {
 			other.h = color.h;
+			if ((other.l === 0 || other.l === 1) && other.s === 0 && color.s !== 0)
+				other.s = color.s;
+		}
 
 		// Blend hue on the short path around the circle
 		if (color.h < other.h) {

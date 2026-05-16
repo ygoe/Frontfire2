@@ -3007,7 +3007,10 @@
 					let hour = num(newValue.getHours(), 2);
 					let min = num(newValue.getMinutes(), 2);
 					let sec = num(newValue.getSeconds(), 2);
-					let time = newValue.getSeconds() !== 0 ? `${hour}:${min}:${sec}` : `${hour}:${min}`;
+					let haveSeconds = newValue.getSeconds() !== 0;
+					let wantSeconds = ["datetime-local", "time"].includes(type) && node.step && +node.step < 60;
+					// NOTE: Actually, this is useless because HTML input will drop the seconds if 0
+					let time = (haveSeconds || wantSeconds) ? `${hour}:${min}:${sec}` : `${hour}:${min}`;
 					if (!newValue) {
 						newStr = "";
 					}
@@ -3430,9 +3433,9 @@
 	Frontfire.isEdgeClassic = () => !!window.StyleMedia;
 
 	// Determines whether the browser is Firefox.
-	// The CSS property -moz-appearance is supported from Firefox 2 and nowhere else and not deprecated.
+	// The CSS property -moz-appearance is supported from Firefox 6 and nowhere else and not deprecated.
 	// NOTE: Referencing InstallTrigger prints a warning to the console.
-	Frontfire.isFirefox = () => "MozAppearance" in document.body.style || typeof InstallTrigger !== "undefined";
+	Frontfire.isFirefox = () => "MozOrient" in document.body.style || typeof InstallTrigger !== "undefined";
 
 	// Determines whether the browser is Opera (derived from Chromium).
 	Frontfire.isOpera = () => Frontfire.isChrome() && navigator.userAgent.indexOf(" OPR/") >= 0;

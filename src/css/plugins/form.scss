@@ -413,7 +413,8 @@
 	> input,
 	> .ff-selectable-button
 	{
-		width: 100%;
+		//width: 100%;
+		flex-grow: 1;   // resolves limited width of buttons with text content within the segmented input
 	}
 }
 

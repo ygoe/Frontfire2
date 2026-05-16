@@ -128,16 +128,19 @@ function selectable(options) {
 				opt._isDropdownOpen = () => newSelect.F.dropdown.isOpen;
 				let justClosed = false;
 				let touchDown = false;
+				let touchDownClosedDropdown = false;
 				button.F.on("pointerdown", event => {
 					if (event.pointerType === "mouse" && event.button !== 0) {
 						// Ignore other-than-left mouse button
 						return;
 					}
 					touchDown = false;
+					touchDownClosedDropdown = false;
 					if (event.pointerType === "touch") {
 						// Don't open the dropdown when touching, it might be a scroll gesture.
 						// For touch input, only open the dropdown on pointerup.
 						touchDown = true;
+						touchDownClosedDropdown = newSelect.F.dropdown.isOpen;
 						return;
 					}
 					if (!justClosed)
@@ -155,7 +158,9 @@ function selectable(options) {
 				button.F.on("pointerup", event => {
 					if (event.pointerType === "touch" && touchDown) {
 						touchDown = false;
-						openDropdown();
+						if (!touchDownClosedDropdown)
+							openDropdown();
+						touchDownClosedDropdown = false;
 					}
 				});
 				newSelect.F.on("close", () => {
@@ -699,18 +704,23 @@ function selectable(options) {
 				clearSearchText();
 				if (changed || closeDropdown) {
 					let changeEventData = { reason: "pointer", pointerType: event.pointerType, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey };
-					if (replaceHtmlSelect) {
-						updateHtmlSelect(changeEventData);
-						if (useDropdown) {
-							updateButtonContent();
-							if (!(opt.multiple || opt.toggle)) {
-								elem.F.dropdown.close();
+					// Defer the new event until the current pointerup event handler is finished,
+					// or the pointerup event would be immediately also be triggered on whatever
+					// element the triggered change event handler shows. No idea how that can happen.
+					setTimeout(() => {
+						if (replaceHtmlSelect) {
+							updateHtmlSelect(changeEventData);
+							if (useDropdown) {
+								updateButtonContent();
+								if (!(opt.multiple || opt.toggle)) {
+									elem.F.dropdown.close();
+								}
 							}
 						}
-					}
-					else if (changed) {
-						elem.F.trigger("change", { bubbles: true }, changeEventData);
-					}
+						else if (changed) {
+							elem.F.trigger("change", { bubbles: true }, changeEventData);
+						}
+					}, 1);
 				}
 			});
 			if (useDropdown && opt.multiple && !opt.toggle) {
