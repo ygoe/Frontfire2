@@ -163,6 +163,7 @@ public class App
 		if (modified)
 		{
 			Console.WriteLine("Readme file has been modified.");
+			Console.WriteLine("NOTE: Also check the mentioned file sizes in the doc files (arraylist, frontfire-core, color).");
 		}
 		else
 		{
