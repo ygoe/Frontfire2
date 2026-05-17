@@ -132,6 +132,91 @@
 			</div>
 		</div>
 
+		<h2 id="secondary-scale">Secondary scale</h2>
+		<p>
+			In addition to the regular ticks and labels, a slider can show a secondary scale with custom text labels at freely defined values.
+			It can be used to give the raw slider values special meanings.
+			The secondary scale appears on the side opposite the main ticks (bottom for horizontal sliders, right for vertical sliders) and looks like the large ticks and labels.
+		</p>
+		<p>
+			The secondary scale is purely visual: its ticks have no snapping effect on the slider thumb.
+			For horizontal sliders, the first label is left-aligned and the last label is right-aligned so that they don’t overflow the container.
+			Overlapping label texts are not handled.
+			When the <code>tickPlacement</code> option is set to “both”, the secondary scale takes precedence and the main ticks are only shown on the default side.
+		</p>
+		<p>
+			The labels are set with the <code>secondaryTicks</code> option, an array of objects with a numeric <code>value</code> and a text <code>label</code>, ordered by ascending value.
+			Remember to reserve <code data-lang="style-value">margin-bottom</code> space for the secondary scale, in addition to the <code data-lang="style-value">margin-top</code> for the main ticks.
+		</p>
+		<div class="example p no-frontfire" data-source-highlight="secondaryTicks">
+			<div id="slider-sec1" style="margin-top: 1em; margin-bottom: 1em;" data-opt="large-step: 20;"></div>
+
+			<script>
+				/*hideline*/F.onReady(() => {
+				F("#slider-sec1").slider({
+					secondaryTicks: [
+						{ value: 0, label: "Retracted" },
+						{ value: 20, label: "Covered 1/3" },
+						{ value: 45, label: "Covered 2/3" },
+						{ value: 65, label: "Slots open" },
+						{ value: 90, label: "Closed" },
+						{ value: 100, label: "Extended" }
+					]
+				});
+				/*hideline*/});
+			</script>
+		</div>
+
+		<p>
+			The option can also be set in the <code>data-opt</code> attribute using strict JSON syntax (quoted property names, double quotes).
+		</p>
+		<div class="example p no-frontfire" data-source-highlight="secondary-ticks">
+			<div class="slider" style="margin-top: 1em; margin-bottom: 1em;" data-opt='large-step: 20; secondary-ticks: [{"value": 0, "label": "Off"}, {"value": 50, "label": "Half"}, {"value": 100, "label": "Full"}];'></div>
+		</div>
+
+		<p>
+			The <a href="#secondaryTicks"><code>secondaryTicks</code></a> plugin method reassigns the custom labels and updates the view, e.g. when the application changes its configuration of values.
+		</p>
+		<div class="example p-top no-frontfire" data-source-highlight="slider\.secondaryTicks">
+			<div id="slider-sec2" style="margin-top: 1em; margin-bottom: 2em;" data-opt="large-step: 20;"></div>
+
+			<div class="buttons p">
+				<button id="set-secondary-a">Day mode</button>
+				<button id="set-secondary-b">Night mode</button>
+			</div>
+
+			<script>
+				const dayLabels = [
+					{ value: 0, label: "Dark" },
+					{ value: 40, label: "Dim" },
+					{ value: 100, label: "Bright" }
+				];
+				const nightLabels = [
+					{ value: 0, label: "Sleep" },
+					{ value: 100, label: "Awake" }
+				];
+
+				/*hideline*/F.onReady(() => {
+				F("#slider-sec2").slider({
+					secondaryTicks: dayLabels
+				});
+				F("#set-secondary-a").on("click", () => {
+					F("#slider-sec2").slider.secondaryTicks(dayLabels);
+				});
+				F("#set-secondary-b").on("click", () => {
+					F("#slider-sec2").slider.secondaryTicks(nightLabels);
+				});
+				/*hideline*/});
+			</script>
+		</div>
+
+		<p>
+			A secondary scale can also be used with vertical sliders, where it is shown on the right side.
+		</p>
+		<div class="example p no-frontfire" data-source-highlight="secondary-ticks">
+			<div class="slider" style="margin-left: 30px; margin-right: 60px; height: 160px;" data-opt='orientation: v; large-step: 20; secondary-ticks: [{"value": 0, "label": "Min"}, {"value": 50, "label": "Medium"}, {"value": 100, "label": "Max"}];'></div>
+		</div>
+
 		<h2 id="get-set-value">Get and set value</h2>
 		<p>
 			The slider value can be retrieved and set by code.
@@ -436,6 +521,22 @@
 					<td>None</td>
 				</tr>
 				<tr>
+					<td><code>secondaryTicks</code></td>
+					<td>Object array</td>
+					<td>
+						A secondary scale of ticks with custom text labels at freely defined values.
+						Each object in this array has the properties:
+						<ul>
+							<li><code>value</code>: The slider value at which the tick is placed.</li>
+							<li><code>label</code>: The custom text shown as the tick’s label.</li>
+						</ul>
+						The objects should be ordered by ascending <code>value</code>.
+						When <code>tickPlacement</code> is “both”, the secondary scale takes precedence and the main ticks are only shown on the default side.
+						This option can be set in <code>data-opt</code> attributes using strict JSON syntax (quoted property names, double quotes).
+					</td>
+					<td>None</td>
+				</tr>
+				<tr>
 					<td><code>smallStep</code></td>
 					<td>Number</td>
 					<td>The small step of the slider.</td>
@@ -491,6 +592,18 @@
 			</ul>
 			<p>
 				Gets or sets the current value of the specified slider handle.
+			</p>
+		</div>
+
+		<div class="member">
+			<h3 id="secondaryTicks">secondaryTicks</h3>
+			<ul>
+				<li><code>secondaryTicks()</code> → Object array</li>
+				<li><code>secondaryTicks(labels)</code> → this</li>
+			</ul>
+			<p>
+				Gets or reassigns the secondary scale tick labels and updates the view.
+				The <code>labels</code> argument is an array of objects with a numeric <code>value</code> and a text <code>label</code>, like the <code>secondaryTicks</code> option.
 			</p>
 		</div>
 

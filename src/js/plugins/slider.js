@@ -66,6 +66,10 @@ let sliderDefaults = {
 	// start and end can be fixed values, "min"/"max", or zero-based handle references prefixed with "#".
 	ranges: null,
 
+	// Secondary scale ticks with custom text labels, shown opposite the main ticks.
+	// Array of objects with the properties: value, label.
+	secondaryTicks: null,
+
 	// Indicates whether the slider has a logarithmic scale.
 	logarithmic: false,   // TODO (implementation and documentation)
 
@@ -80,7 +84,8 @@ function slider(options) {
 		slider.classList.add(sliderClass);
 		let converters = {
 			values: value => JSON.parse(value),
-			ranges: value => JSON.parse(value)
+			ranges: value => JSON.parse(value),
+			secondaryTicks: value => JSON.parse(value)
 		};
 		let opt = F.initOptions("slider", slider, converters, options);
 		let dragHandleOffsets = [], dragHandlePointerIds = [];
@@ -169,21 +174,29 @@ function slider(options) {
 
 		// Draw ticks
 		if (opt.smallTicks || opt.largeTicks) {
+			// When a secondary scale is shown, it claims the non-default side, so the
+			// "both" placement yields to the default side for the main ticks.
+			let mainTickPlacement = opt.tickPlacement;
+			if (opt.secondaryTicks && mainTickPlacement === "both")
+				mainTickPlacement = "topleft";
+
 			let minTick = Math.ceil(opt.min / opt.smallStep) * opt.smallStep;
+			let firstLabelF, lastLabelF;
 			for (let value = minTick; value <= opt.max; value += opt.smallStep) {
 				value = F.round(value, decimals);
 				let large = value / opt.largeStep === Math.trunc(value / opt.largeStep);
 				if (!large && !opt.smallTicks) continue;
 
 				let pos = Math.round((value - opt.min) / (opt.max - opt.min) * 10000) / 100;
+				// Contains one or two (for tickPlacement "both") tick elements	at the current value
 				let ticksF = F();
-				if (opt.tickPlacement === "both" || opt.tickPlacement === "topleft") {
+				if (mainTickPlacement === "both" || mainTickPlacement === "topleft") {
 					let tick = F.c("div");
 					tick.style[startAttr] = pos + "%";
 					ticks.append(tick);
 					ticksF.add(tick);
 				}
-				if (opt.tickPlacement === "both" || opt.tickPlacement === "bottomright") {
+				if (mainTickPlacement === "both" || mainTickPlacement === "bottomright") {
 					let tick = F.c("div");
 					tick.classList.add("opposite");
 					tick.style[startAttr] = pos + "%";
@@ -195,9 +208,38 @@ function slider(options) {
 				}
 				if (opt.smallTickLabels || opt.largeTickLabels && large) {
 					ticksF.dataset.label = value;
+					if (!firstLabelF) firstLabelF = ticksF;
+					lastLabelF = ticksF;
 				}
 			}
+			// Align the first and last labelled tick with the slider ends
+			firstLabelF?.classList.add("first");
+			lastLabelF?.classList.add("last");
 		}
+
+		// Draws the secondary scale ticks with their custom text labels.
+		function drawSecondaryTicks(labels) {
+			ticks.F.querySelectorAll(".secondary").remove();
+			opt.secondaryTicks = labels;
+			if (!labels) return;
+
+			// The secondary scale takes the side opposite the main ticks
+			let secondaryOpposite = opt.tickPlacement !== "bottomright";
+			labels.forEach((item, index) => {
+				let pos = getPosFromValue(item.value);
+				let tick = F.c("div");
+				tick.classList.add("large", "secondary");
+				if (secondaryOpposite) tick.classList.add("opposite");
+				if (index === 0) tick.classList.add("first");
+				if (index === labels.length - 1) tick.classList.add("last");
+				tick.style[startAttr] = pos + "%";
+				tick.dataset.label = item.label;
+				ticks.append(tick);
+			});
+		}
+
+		opt._setSecondaryTicks = drawSecondaryTicks;
+		drawSecondaryTicks(opt.secondaryTicks);
 
 		handles.F.style.touchAction = isVertical ? "pan-x" : "pan-y";
 		handles.F.on("pointerdown", event => {
@@ -555,6 +597,25 @@ function sliderMultiValue(index, value) {
 	});
 }
 
+// Gets or replaces the secondary scale tick labels and updates the view.
+//
+// labels: An array of objects with the properties value and label.
+function sliderSecondaryTicks(labels) {
+	// Getter
+	if (labels === undefined) {
+		let slider = this.first;
+		if (!slider) return;   // Nothing to do
+		let opt = F.loadOptions("slider", slider);
+		return opt?.secondaryTicks;
+	}
+
+	// Setter
+	return this.forEach(slider => {
+		let opt = F.loadOptions("slider", slider);
+		opt && opt._setSecondaryTicks(labels);
+	});
+}
+
 F.registerPlugin("slider", slider, {
 	defaultOptions: sliderDefaults,
 	methods: {
@@ -562,7 +623,8 @@ F.registerPlugin("slider", slider, {
 			get: getSliderValue,
 			set: setSliderValue
 		},
-		multivalue: sliderMultiValue
+		multivalue: sliderMultiValue,
+		secondaryTicks: sliderSecondaryTicks
 	},
 	selectors: [
 		".slider"

@@ -10,9 +10,11 @@ The library comes in two layers:
 - **Core** — a jQuery replacement built on the `ArrayList` collection class.
 - **UI** — widget plugins built on Core via its plugin mechanism. Shipped as two bundles: *Minimal* and *Complete* (Complete is a superset).
 
+The core philosophy of Frontfire Core is simplified DOM access for one or multiple nodes simultaneously with an API close to DOM (unlike jQuery that invented all new names, albeit sometimes shorter). Most of the time, the same DOM code should still work when wrapped in F(). Notable exceptions are `.on()` and `.off()` that extend `addEventListener`/`removeEventListener`'s behaviour. The shorthand function `F.c("name")` replaces the longer `document.createElement("name")`.
+
 ## Building
 
-Builds are produced by **[Mini Web Compiler](https://github.com/ygoe/MiniWebCompiler)** (a Windows GUI app, v2.3.0+), not a CLI/npm script. It orchestrates `sass`, `csso`, `rollup`, and `uglifyjs`. The set of files to build is declared in [miniwebcompiler.json](miniwebcompiler.json).
+Builds are produced by **[Mini Web Compiler](https://github.com/ygoe/MiniWebCompiler)** (a Windows GUI app, v2.3.0+), not a CLI/npm script. It orchestrates `sass`, `csso`, `rollup`, and `uglifyjs`. The set of files to build is declared in [miniwebcompiler.json](miniwebcompiler.json). When set up and running in the background, it detects file changes and triggers a build automatically.
 
 - Build outputs land in `src/css/build/` and `src/js/build/` (these dirs are excluded from VS Code search and from `jsconfig.json`).
 - [miniwebcompiler.cmd](miniwebcompiler.cmd) is a post-build hook that copies build outputs into other local projects on the developer's machine — irrelevant to library logic.
@@ -74,13 +76,25 @@ Authoritative API docs are the HTML files in [doc/](doc/) (one per module/widget
 
 ### Writing doc pages
 
-Each doc page is a standalone HTML file that loads the built library from `../src/css/build/` and `../src/js/build/`. Live examples and their displayed source code are the same element: a `<div class="example no-frontfire">` whose `innerHTML` is extracted by `doc/res/doc.js` and rendered as a syntax-highlighted code block directly below the live demo. Therefore, example HTML and `<script>` blocks must be written exactly as they should appear in the shown source — no separate code snippets. Optional attributes on the example div:
+Each doc page is a standalone HTML file that loads the built library from `../src/css/build/` and `../src/js/build/`.
+
+Live examples and their displayed source code are the same element: a `<div class="example no-frontfire">` whose `innerHTML` is extracted by `doc/res/doc.js` and rendered as a syntax-highlighted code block directly below the live demo. Therefore, example HTML and `<script>` blocks must be written exactly as they should appear in the shown source — no separate code snippets. Optional attributes on the example div:
 - `data-source-highlight` — regex applied to the extracted source to highlight terms of interest.
 - `data-find` / `data-replace` — regex find/replace applied to the displayed source (e.g. reformatting long attribute lists across lines or removing auto-generated live HTML from the sample).
 
-TOC entries are generated automatically from the page headings; add `data-aliases="word1 word2"` on a `.member` div to make it findable under alternative terms in the TOC search. Headings with the `no-toc` class are excluded from the TOC.
+The `no-frontfire` CSS class only prevents automatic activation of widgets when loading the page; first the source code will be extracted for the live view, then widgets will be activated, as this modifies the DOM tree and shall not be visible in the code sample. When activating a plugin through code in a `<script>` block, this cannot be deferred automatically. Therefore, enclode such calls in an `F.onReady` call like following. The `/*hideline*/` comment will exclude this infrastructure line from the code sample. In this case, the target element must not contain the CSS class that would match the plugin's selector to activate it automatically, as it would defeat the late activation.
 
-All prose in doc files is written one sentence per line (HTML ignores the line breaks when rendering) to keep diffs readable.
+```js
+/*hideline*/F.onReady(() => {
+F("#elementId").pluginName(...);
+/*hideline*/});
+```
+
+TOC entries are generated automatically from the page headings; add `data-aliases="word1 word2"` on a `.member` div to make it findable under alternative terms in the TOC search. Headings with the `no-toc` class are excluded from the TOC. Anchor names for members shall be the same as the member name; only find alternatives when duplicate.
+
+All prose in doc files is written one sentence per line (HTML ignores the line breaks when rendering) to keep diffs readable. Don't use bold text for highlighting words like you're used to do; the headings will do.
+
+When adding multiple buttons in code samples, e.g. for change actions, place them in a `<div class="buttons p">` instead of a regular `<p>` for optimal spacing.
 
 API signatures are written as `<code>method(param)</code> → ReturnType` in a `<ul>` under the member heading; multiple overloads get separate `<li>` items. `→ this` specifically means the calling Frontfire instance is returned (enabling chaining), as distinct from `→ Frontfire` for a new instance.
 

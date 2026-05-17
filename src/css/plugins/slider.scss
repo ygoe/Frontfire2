@@ -47,6 +47,7 @@
 				position: absolute;
 				display: block;
 				content: attr(data-label);
+				white-space: nowrap;
 				font-size: var(--slider-tick-label-font-size);
 				color: var(--slider-small-tick-color);
 				transition: color var(--animation-duration) var(--animation-function);
@@ -130,6 +131,10 @@
 					left: 0;
 					transform: translate(-50%, 0);
 				}
+				// Align the first and last label with the slider ends,
+				// shifted outwards by a third of a handle (almost the handle's travel range)
+				&.first::after { transform: translate(calc(var(--slider-handle-length) * -0.33), 0); }
+				&.last::after { transform: translate(calc(-100% + var(--slider-handle-length) * 0.33), 0); }
 				&:not(.opposite)
 				{
 					top: -5px;
