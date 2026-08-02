@@ -391,8 +391,9 @@ function colorPicker(options) {
 			});
 		}
 
+		document.documentElement.F.forwardEvent("darkthemechanging", container);
 		document.documentElement.F.forwardEvent("darkthemechange", container);
-		container.F.on("darkthemechange", () => {
+		container.F.on("darkthemechanging", () => {
 			let isDark = container.F.dark;
 			dataPaletteTab?.querySelectorAll("a.swatch").forEach(swatch => {
 				const dataColor = DataColor.getColor(swatch.dataset.colorId, swatch.dataset.type, isDark);
@@ -405,10 +406,11 @@ function colorPicker(options) {
 					swatch.click();
 				}
 			});
-			document.documentElement.F.once("transitionend", () => {
-				// Update preview text colour for changed modal background (after transition end)
-				updateView();
-			});
+		});
+		container.F.on("darkthemechange", () => {
+			// Update preview text colour for the changed modal background, now that the theme
+			// colours have settled
+			updateView();
 		});
 
 		selectingDataColor = !!opt.dataColor;
@@ -602,6 +604,7 @@ function deinit() {
 		elem.style.width = "";
 		elem.style.maxWidth = "";
 		F.deleteOptions("colorPicker", elem);
+		document.documentElement.F.unforwardEvent("darkthemechanging", elem);
 		document.documentElement.F.unforwardEvent("darkthemechange", elem);
 	});
 }
@@ -802,8 +805,8 @@ function colorInput(options) {
 			}
 		});
 
-		document.documentElement.F.forwardEvent("darkthemechange", pickButton);
-		pickButton.F.on("darkthemechange", () => {
+		document.documentElement.F.forwardEvent("darkthemechanging", pickButton);
+		pickButton.F.on("darkthemechanging", () => {
 			updateButtons();
 		});
 

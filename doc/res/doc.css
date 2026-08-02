@@ -185,7 +185,8 @@ header > div.spacer
 		display: none;
 	}
 }
-#dark-theme-switch
+/* The toggle switch replaces the checkbox with a new element inside a wrapper */
+#dark-theme-box .ff-input-wrapper
 {
 	margin: 0 3px;
 }

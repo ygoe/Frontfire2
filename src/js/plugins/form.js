@@ -461,8 +461,10 @@ function threeState(options) {
 
 		if (opt.indeterminate) {
 			input.checked = false;
-			input.readOnly = input.indeterminate = true;
+			input.indeterminate = true;
 		}
+		// Also back up an indeterminate state that was set before activating the plugin
+		input.readOnly = input.indeterminate;
 
 		// Based on: https://css-tricks.com/indeterminate-checkboxes/
 		input.F.on("click", () => {

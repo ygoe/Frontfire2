@@ -28,33 +28,24 @@ function closableMessage() {
 // Closes each selected message and removes it from the document.
 function closeMessage() {
 	return this.forEach(message => {
-		if (message.F.computedStyle.transition.startsWith("none")) {
-			message.remove();
-		}
-		else {
-			// 10 ms is too quick for Chrome, 20 ms is still too quick for Chrome/Android
-			let removeTimeout = setTimeout(() => message.remove(), 50);
-			message.F.on("transitionrun", () => clearTimeout(removeTimeout));
-			message.F.on("transitionend", () => message.remove());
+		// TODO / https://stackoverflow.com/q/72000598
+		//// Determine the effective occupied height caused by the message
+		//let height = message.parentElement.offsetHeight;
+		//console.log("parent height before: ", message.parentElement.offsetHeight);
+		//let originalDisplay = message.style.display;
+		//message.style.display = "none";
+		//height -= message.parentElement.offsetHeight;
+		//console.log("parent height after: ", message.parentElement.offsetHeight);
+		//message.style.display = originalDisplay;
+		//F.forceReflow();
+		//
+		//console.log("msg height: ", message.offsetHeight);
+		//console.log("diff height: ", height);
 
-			// TODO / https://stackoverflow.com/q/72000598
-			//// Determine the effective occupied height caused by the message
-			//let height = message.parentElement.offsetHeight;
-			//console.log("parent height before: ", message.parentElement.offsetHeight);
-			//let originalDisplay = message.style.display;
-			//message.style.display = "none";
-			//height -= message.parentElement.offsetHeight;
-			//console.log("parent height after: ", message.parentElement.offsetHeight);
-			//message.style.display = originalDisplay;
-			//F.forceReflow();
-			//
-			//console.log("msg height: ", message.offsetHeight);
-			//console.log("diff height: ", height);
-
-			// Start the closing animation
-			message.classList.add("ff-closed");
-			//message.style.marginBottom = (-height + parseFloat(message.F.computedStyle.marginBottom)) + "px";
-		}
+		// Start the closing animation
+		message.classList.add("ff-closed");
+		//message.style.marginBottom = (-height + parseFloat(message.F.computedStyle.marginBottom)) + "px";
+		message.F.afterTransition(() => message.remove());
 	});
 }
 

@@ -1,7 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-initial-transitions auto-dark">
 <head>
 	<meta charset="utf-8">
+	<script>
+		// Apply the dark theme before the page is rendered to avoid a flash
+		try {
+			let darkTheme = localStorage.getItem("dark-theme") || "auto";
+			document.documentElement.classList.toggle("auto-dark", darkTheme === "auto");
+			document.documentElement.classList.toggle("dark", darkTheme === "dark" ||
+				darkTheme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+		}
+		catch { }
+	</script>
 	<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 	<title>Frontfire UI CSS classes documentation</title>
 	<link rel="stylesheet" href="../src/css/build/frontfire-ui-complete.min.css">
@@ -120,6 +130,22 @@
 				</p>
 				<p class="see-also">
 					See also: <a href="#sticky-aside-container">sticky-aside-container</a>
+				</p>
+			</div>
+
+			<div class="member" data-aliases="theme system preference">
+				<h3 id="auto-dark">auto-dark</h3>
+				<p>
+					<span class="elements">Elements:</span> <code data-lang="html">&lt;html&gt;</code>
+					<span class="source">(from <a href="frontfire-ui-darktheme.html">DarkTheme</a>)</span>
+				</p>
+				<p>
+					Makes the page follow the system preference for a light or dark colour theme, now and whenever it changes.
+					The <code class="css-class">dark</code> class is then set and removed accordingly.
+					Without this class, the <code>dark</code> class is a fixed choice and the system preference is ignored.
+				</p>
+				<p class="see-also">
+					See also: <a href="#dark">dark</a>, <a href="frontfire-core.html#darkTheme">Frontfire.darkTheme</a>
 				</p>
 			</div>
 
@@ -534,7 +560,7 @@
 					To put the entire page into the dark theme, apply this class to the <code data-lang="html">&lt;html&gt;</code> element.
 				</p>
 				<p class="see-also">
-					See also: <a href="frontfire-ui-variables.html#default-background">--default-background</a>, <a href="frontfire-ui-variables.html#default-text-color">--default-text-color</a>, <a href="#not-dark">not-dark</a>
+					See also: <a href="frontfire-ui-variables.html#default-background">--default-background</a>, <a href="frontfire-ui-variables.html#default-text-color">--default-text-color</a>, <a href="#not-dark">not-dark</a>, <a href="#auto-dark">auto-dark</a>, <a href="#dark-theme-toggle">dark-theme-toggle</a>
 				</p>
 			</div>
 
@@ -547,6 +573,22 @@
 				<p>
 					Inverts the image or other element in the dark theme.
 					This is most useful for icons or logos with a black colour on a white or transparent background.
+				</p>
+			</div>
+
+			<div class="member" data-aliases="checkbox switch">
+				<h3 id="dark-theme-toggle">dark-theme-toggle</h3>
+				<p>
+					<span class="elements">Elements:</span> <code data-lang="html">&lt;input type="checkbox"&gt;</code>
+					<span class="source">(from <a href="frontfire-ui-darktheme.html#toggle">DarkTheme</a>)</span>
+				</p>
+				<p>
+					Makes the checkbox select the dark theme.
+					Only the behaviour is added, the appearance of the checkbox is left to the page.
+					See the plugin page for examples.
+				</p>
+				<p class="see-also">
+					See also: <a href="#dark">dark</a>, <a href="#three-state">three-state</a>, <a href="#toggle-switch">toggle-switch</a>
 				</p>
 			</div>
 
@@ -1760,6 +1802,22 @@
 				</p>
 			</div>
 
+			<div class="member" data-aliases="animations theme flash">
+				<h3 id="no-initial-transitions">no-initial-transitions</h3>
+				<p>
+					<span class="elements">Elements:</span> <code data-lang="html">&lt;html&gt;</code>
+					<span class="source">(from <a href="frontfire-ui-darktheme.html#page-setup">DarkTheme</a>)</span>
+				</p>
+				<p>
+					Disables all transitions while the page is loading, so that nothing fades from one colour to another during the initial render.
+					The DarkTheme module removes this class once the page is ready.
+					Set it in the HTML source of the document element; it is not useful anywhere else.
+				</p>
+				<p class="see-also">
+					See also: <a href="#no-transitions">no-transitions</a>
+				</p>
+			</div>
+
 			<div class="member" data-aliases="spacing table">
 				<h3 id="no-outer-padding">no-outer-padding</h3>
 				<p>
@@ -1836,6 +1894,10 @@
 				</p>
 				<p>
 					Disables all transitions of elements with this class and all of their descendants (children, recursively).
+					Unlike <code class="css-class">no-initial-transitions</code>, this class stays where it is put.
+				</p>
+				<p class="see-also">
+					See also: <a href="#no-initial-transitions">no-initial-transitions</a>
 				</p>
 			</div>
 

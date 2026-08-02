@@ -1,7 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-initial-transitions auto-dark">
 <head>
 	<meta charset="utf-8">
+	<script>
+		// Apply the dark theme before the page is rendered to avoid a flash
+		try {
+			let darkTheme = localStorage.getItem("dark-theme") || "auto";
+			document.documentElement.classList.toggle("auto-dark", darkTheme === "auto");
+			document.documentElement.classList.toggle("dark", darkTheme === "dark" ||
+				darkTheme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+		}
+		catch { }
+	</script>
 	<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 	<title>Frontfire UI: Page documentation</title>
 	<link rel="stylesheet" href="../src/css/build/frontfire-ui-complete.min.css">
@@ -202,8 +212,12 @@
 		<p>
 			To disable all transitions completely, add the <code class="css-class">no-transitions</code> CSS class to the desired element.
 			It can be used everywhere and affects the element itself an all descendant elements.
-			This class is used in this documentation to set up the dark theme at page load without the transitions and is then removed after a short moment.
-			It could also be used by user preference to avoid animations or on devices with reduced performance.
+			It could be used by user preference to avoid animations or on devices with reduced performance.
+		</p>
+		<p>
+			To disable transitions only while the page is loading, so that nothing fades from one colour to another during the initial render, use the <code class="css-class">no-initial-transitions</code> CSS class on the <code data-lang="html">&lt;html&gt;</code> element instead.
+			That class is removed again by the <a href="frontfire-ui-darktheme.html#page-setup">DarkTheme</a> module once the page is ready.
+			This documentation uses it.
 		</p>
 		<p>
 			Additionally, all animations and transitions are disabled when the user has requested reduced motion at a system level.

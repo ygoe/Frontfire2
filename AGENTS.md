@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to AI agents when working with code in this repository.
 
 ## What this is
 
@@ -99,3 +99,52 @@ When adding multiple buttons in code samples, e.g. for change actions, place the
 API signatures are written as `<code>method(param)</code> → ReturnType` in a `<ul>` under the member heading; multiple overloads get separate `<li>` items. `→ this` specifically means the calling Frontfire instance is returned (enabling chaining), as distinct from `→ Frontfire` for a new instance.
 
 New public CSS classes must be added as members to `doc/frontfire-ui-classes.html`; new CSS custom properties go into `doc/frontfire-ui-variables.html`. Cross-link related entries with `See also:` lines in both directions. Reference CSS classes inline as `<code class="css-class">name</code>` and custom properties as `<code class="css-var">--name</code>`. Plugin doc pages link to their variables collectively as `<a href="frontfire-ui-variables.html?s=@pluginname">CSS variables</a>` (the `?s=` value pre-fills the search filter).
+
+## Coding guidelines
+
+- Tabs for indentation (match existing files).
+- Braces for single-line bodys of conditions are optional. If any branch in an `if` statement needs or has braces around the body, add them to all other branches as well. Always add braces around the body of other types (loops etc.).
+- Code symbols (functions, variables etc.), log messages and exception messages in English, user-facing strings and input validation messages in German at least, including in the same statement. Consider localisation selection based on the documentElement's `lang` attribute or an option value.
+- When adding new functions, sections or similar to a set where existing entries are sorted in alphabetical order, also insert new elements in alphabetical order. When renaming elements, move them to maintain the sort order.
+- Never use EN-DASH (U+2013), EM-DASH (U+2014) or MINUS (U+2212) in code comments; find other ways to phrase it, e.g. using colon, semicolon or a new sentence and use a regular hyphen for maths or exceptional cases.
+- Try to limit line length to 100 chars, with tab indentation of 4 columns. Consider it even more when exceeding 120 chars.
+
+## Comment policy
+
+- Comments in English only.
+- Wrap comments at 100 chars, with tab indentation of 4 columns, if the comment is multiple lines long. Single-line comments up to 120 chars are acceptable inside a body. Exceeding that makes side-by-side comparisons harder to read.
+- Preserve existing comments verbatim unless your own change makes them incorrect.
+- Don't compare with a previous version of the code, only mention what is there now.
+- When mentioning a code symbol (e.g. an enum flag like "Complete" in PascalCase) that happens to be an adjective or other existing word, preserve the symbol's casing for differentiation.
+- Magic values:
+	- A literal a reader cannot name gets its name, not a sentence: `0x58   // RgbColor`. If the value appears in several places, consider giving it (and related values) a named constant instead of a comment.
+	- A literal needs a reason only when a reader cannot tell from nearby code whether it is right: a margin or timing threshold, a value that must match something outside this file, or an exception carved out of a range.
+	- A size or count whose only job is to fit its content needs neither; if it is wrong, the result shows it.
+	- When the non-obvious part is the approach rather than the number, that is a rejected alternative, not a magic value.
+- When you find a comment that already disagrees with the code, treat it as a bug to report, not a wording problem to fix silently. Possibly the code is wrong.
+- When you find commented-out code that would need to be updated with your changes, report it.
+- Do not invent a rationale to fill a comment; if the reason is unknown, state only what is known.
+
+### Comments inside a body
+
+- Only comment code whose purpose isn't obvious from naming.
+- One short line per comment; no full sentences, no trailing periods.
+- A comment that carries a reason rather than a label may run longer and be written as sentences, with normal punctuation.
+- Never restate what the code does ("// increment counter").
+- Don't add comments to code that had none, unless the logic is non-obvious.
+- A comment explaining an absence has nothing to attach to, so it has to be phrased as a statement about what is there.
+
+### Function and class header comments
+
+- Open with one short line, phrased so that someone scanning search results can tell whether it is relevant to them:
+	- third person without a subject for anything that acts (`Writes the value to the file.`) or defines (`Defines the supported protocols.`)
+	- a plain noun phrase for anything that only holds a value (`The unique ID of the dashboard.`)
+- Add more only where a reader needs it in order not to break the code, and cannot get it from the code itself or its immediate surroundings (examples below). Having nothing to add is the normal case.
+	- an ordering constraint
+	- an invariant
+	- coupling to something in another file
+	- a protocol detail
+	- an approach that was tried and does not work
+	- why something a reader would expect to find is deliberately absent
+- Prefer explaining why over what. The test is whether a reader could recover the sentence at a glance from the body itself; if they could, cut it.
+- When adding or changing a public or exported function, variable or constant, give it a comment that at least states what it does.

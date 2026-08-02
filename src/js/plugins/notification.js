@@ -67,7 +67,7 @@ F.notify = function (text, type, options) {
 		let height = container.F.height + messageGap;
 		box.style.opacity = "0";
 		container.style.top = parseFloat(container.style.top) - (height / 2) + "px";
-		setTimeout(() => container.remove(), 400);   // TODO: Use transitionend event (with no-transition fallback) instead of timeout
+		box.F.afterTransition("opacity", () => container.remove());
 		let index = activeNotifications.indexOf(container);
 		if (index !== -1)
 			activeNotifications.splice(index, 1);

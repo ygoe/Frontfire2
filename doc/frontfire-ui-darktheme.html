@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en" class="no-initial-transitions auto-dark">
+<head>
+	<meta charset="utf-8">
+	<script>
+		// Apply the dark theme before the page is rendered to avoid a flash
+		try {
+			let darkTheme = localStorage.getItem("dark-theme") || "auto";
+			document.documentElement.classList.toggle("auto-dark", darkTheme === "auto");
+			document.documentElement.classList.toggle("dark", darkTheme === "dark" ||
+				darkTheme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+		}
+		catch { }
+	</script>
+	<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Frontfire UI: DarkTheme documentation</title>
+	<link rel="stylesheet" href="../src/css/build/frontfire-ui-complete.min.css">
+	<link rel="stylesheet" href="res/doc.css">
+	<link rel="icon" href="../logo/frontfire.svg">
+	<meta name="theme-color" content="#ffffff">
+</head>
+<body class="with-aside">
+	<!-- Include Frontfire JavaScript files here to use them in the samples throughout the page -->
+	<script src="../src/js/build/frontfire-ui-complete-singlefile.min.js"></script>
+
+	<header>
+		<a href="index.html"><img src="../logo/frontfire.svg"></a>
+		<a href="index.html"><span><span class="title">Frontfire documentation</span></span></a>
+	</header>
+
+	<aside>
+	</aside>
+
+	<main class="full-page-width">
+		<h1 class="no-top-margin">DarkTheme module</h1>
+		<div id="version-div">
+			Version <span id="version-id">2.1.0</span>
+		</div>
+		<p>
+			Frontfire UI supports a light and a dark colour theme equally.
+			This module applies the theme the user has asked for, lets a page offer a toggle to override it, and tells the page when the theme has changed.
+			None of this needs to be built by hand anymore.
+		</p>
+		<p>
+			This module is available in the Minimal and Complete bundles.
+		</p>
+
+		<h2 id="description">How the theme is applied</h2>
+		<p>
+			The colour theme is decided by CSS classes on the <code data-lang="html">&lt;html&gt;</code> element.
+			The <code class="css-class">dark</code> class puts the page into the dark theme, and its absence leaves it in the light theme.
+			Frontfire never uses a media query to apply the theme, so the theme of any element can always be determined from the document alone, with the <a href="frontfire-core.html#dark"><code>dark</code></a> property.
+		</p>
+		<p>
+			Which theme that is follows from the <em>selection</em>, one of three values:
+		</p>
+		<table class="p no-border no-vgrid no-outer-padding top">
+			<thead>
+				<tr>
+					<th>Selection</th>
+					<th>Meaning</th>
+					<th>CSS classes on <code data-lang="html">&lt;html&gt;</code></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>"auto"</code></td>
+					<td>Follow the system preference, now and whenever it changes.</td>
+					<td><code class="css-class">auto-dark</code>, and <code class="css-class">dark</code> while the system prefers a dark theme</td>
+				</tr>
+				<tr>
+					<td><code>"light"</code></td>
+					<td>Always use the light theme.</td>
+					<td>neither</td>
+				</tr>
+				<tr>
+					<td><code>"dark"</code></td>
+					<td>Always use the dark theme.</td>
+					<td><code class="css-class">dark</code></td>
+				</tr>
+			</tbody>
+		</table>
+		<p>
+			The selection lives in the document, not in a variable, so a page can establish it in its HTML source and this module picks it up.
+			A page that uses none of these classes keeps the light theme and is not affected by the system preference at all, which is what pages that were written for one theme only expect.
+		</p>
+
+		<h2 id="page-setup">Page setup</h2>
+		<p>
+			Frontfire is usually loaded at the end of the document, potentially long after the browser has painted the page for the first time.
+			If the theme were only applied then, a page could be shown in the light theme for a moment before turning dark, which is unpleasant in a dark environment.
+			The theme must therefore be applied in the document <code data-lang="html">&lt;head&gt;</code>, before anything is rendered and before Frontfire is available.
+		</p>
+		<p>
+			The following example shows the CSS classes and the script that a page needs, and it is what this documentation itself uses.
+			Everything else is done by the module once it is loaded.
+		</p>
+<div class="code" data-lang="html">&lt;html lang="en" class="{{{no-initial-transitions auto-dark}}}"&gt;
+&lt;head&gt;
+	&lt;meta charset="utf-8"&gt;
+	&lt;script&gt;
+		// Apply the dark theme before the page is rendered to avoid a flash
+		try {
+			let darkTheme = localStorage.getItem("dark-theme") || "auto";
+			document.documentElement.classList.toggle("auto-dark", darkTheme === "auto");
+			document.documentElement.classList.toggle("dark", darkTheme === "dark" ||
+				darkTheme === "auto" &amp;&amp; matchMedia("(prefers-color-scheme: dark)").matches);
+		}
+		catch { }
+	&lt;/script&gt;
+	&lt;!-- title, stylesheets etc. --&gt;
+&lt;/head&gt;
+</div>
+		<p>
+			The script applies what the user has actually chosen before anything is rendered: it reads the stored selection and sets both classes from it.
+			Accessing the storage is the page’s own business, so this part is not in the library.
+			The key name and the storage medium are free; see <a href="#persistence">Persisting the selection</a> for the other half of it.
+		</p>
+		<p>
+			The <code class="css-class">auto-dark</code> class in the HTML source is redundant as long as the script runs, because the script sets it as well.
+			It matters when the script does not get that far: accessing the storage throws if the browser denies it, and without the class in the source the page would then be stuck in the light theme.
+			With it, Frontfire still applies the system preference once it is loaded.
+		</p>
+		<p>
+			If a page does not persist anything, the script reduces to the last line setting the <code>dark</code> class from <code>matchMedia</code> alone, and if it does not follow the system preference either, no script is needed at all (and the <code>auto-dark</code> class should not be set).
+		</p>
+		<p>
+			The <code class="css-class">no-initial-transitions</code> class suppresses all transitions while the page is loading, so nothing fades from one colour to another during the initial render.
+			This module removes the class once the page is ready.
+			It is not the same as <code class="css-class">no-transitions</code>, which stays where it is put.
+		</p>
+
+		<h2 id="darkTheme">Reading and setting the selection</h2>
+		<p>
+			The <a href="frontfire-core.html#darkTheme"><code>Frontfire.darkTheme</code></a> property gets and sets the selection.
+			Setting it writes the CSS classes described above, which is all that happens; setting those classes directly has exactly the same effect.
+		</p>
+<div class="code">F.darkTheme = "dark";
+F.darkTheme = "auto";
+let selection = F.darkTheme;
+→ "auto"
+</div>
+		<p>
+			The value is taken literally.
+			Setting <code>"dark"</code> while the system prefers a dark theme selects the dark theme, not <code>"auto"</code>, and a later change of the system preference does not affect the page.
+		</p>
+		<p>
+			The theme that is actually in effect is a different question, because it also depends on the element: a page can put a part of itself into the other theme.
+			Ask the element, using the <a href="frontfire-core.html#dark"><code>dark</code></a> property:
+		</p>
+<div class="code">let isDark = F("html").dark;
+→ true
+</div>
+
+		<h2 id="toggle">Theme toggle</h2>
+		<p>
+			The <a href="frontfire-core.html#darkThemeToggle"><code>darkThemeToggle()</code></a> plugin method makes a checkbox select the theme.
+			It is applied automatically to all <code data-lang="html">&lt;input type="checkbox"&gt;</code> elements with the <code class="css-class">dark-theme-toggle</code> CSS class.
+		</p>
+		<p>
+			The plugin only adds behaviour, it does not change the appearance of the checkbox.
+			A page that wants a switch instead of a checkbox adds the <code class="css-class">toggle-switch</code> class as well, and a page that wants icons or a label puts them around it.
+			The switch at the top of this page is built that way.
+		</p>
+		<div class="example p no-frontfire" data-source-highlight="dark-theme-toggle">
+			<label>
+				<input type="checkbox" class="dark-theme-toggle"> Dark theme
+			</label>
+		</div>
+		<p>
+			An unchecked box selects the light theme and a checked box the dark theme.
+			Selecting the theme that the system prefers anyway selects <code>"auto"</code> instead, so a user who returns the switch to where it was also returns the page to following the system.
+			Without that rule a two-state control could never get back to <code>"auto"</code>.
+			Set the <code>implicitAuto</code> option to <code>false</code> to select the theme literally instead.
+		</p>
+		<p>
+			Several toggles on one page do not need to know about each other.
+			Each of them follows every theme change, wherever it comes from: another toggle, the system preference, or code that sets <code>F.darkTheme</code>.
+			Try one of the toggles on this page and watch the others.
+		</p>
+
+		<h3 id="toggle-three-state">Three states</h3>
+		<p>
+			With the <code class="css-class">three-state</code> class of the <a href="frontfire-ui-form.html#three-state">Form</a> module, the checkbox can also select <code>"auto"</code> explicitly, as its indeterminate state.
+			The three states are then taken literally and nothing is second-guessed, so the implicit rule described above does not apply here.
+		</p>
+		<div class="example p no-frontfire" data-source-highlight="dark-theme-toggle|three-state">
+			<label>
+				<input type="checkbox" class="dark-theme-toggle three-state"> Dark theme (indeterminate follows the system)
+			</label>
+		</div>
+
+		<h3 id="toggle-switch">Toggle switch</h3>
+		<p>
+			In the Complete bundle, the <a href="frontfire-ui-toggleswitch.html">ToggleSwitch</a> plugin can replace the checkbox with a switch.
+			This is a presentation choice and is not applied automatically, so both classes are needed.
+		</p>
+		<p>
+			The toggle switch presentation can also be combined with the three-state behaviour shown above, so the switch apparance can also be used for an explicit “auto” selection.
+		</p>
+		<div class="example p no-frontfire" data-source-highlight="dark-theme-toggle|toggle-switch">
+			<div style="display: flex; align-items: center; gap: 8px;">
+				<input type="checkbox" class="dark-theme-toggle toggle-switch">
+				<span>Dark theme</span>
+			</div>
+		</div>
+
+		<h2 id="persistence">Persisting the selection</h2>
+		<p>
+			Frontfire does not store the selection anywhere.
+			Where and whether a choice is remembered is a decision about the user’s data that only the page can make, and it may well be a server-side user profile rather than the browser.
+		</p>
+		<p>
+			Instead, the <a href="#darkthemeselect"><code>darkthemeselect</code></a> event reports every change of the selection, and the page stores it however it likes.
+			An explicit selection is stored, and <code>"auto"</code> means there is nothing to store: the stored value is removed so that the page follows the system preference again on the next visit.
+		</p>
+<div class="code">F("html").on("darkthemeselect", event => {
+	if (event.darkTheme !== "auto")
+		localStorage.setItem("dark-theme", event.darkTheme);
+	else
+		localStorage.removeItem("dark-theme");
+});
+</div>
+		<p>
+			The other half of this is the script in the document <code data-lang="html">&lt;head&gt;</code> shown under <a href="#page-setup">Page setup</a>, which applies the stored value before the page is rendered.
+			Loading it once Frontfire is available would be too late to avoid the flash, which is why the library does not offer to do it.
+		</p>
+
+		<h2 id="events">Events</h2>
+		<p>
+			All three events are triggered on the <code data-lang="html">&lt;html&gt;</code> element and bubble up to <code>document</code> and <code>window</code>.
+			Each of them is sent once per change, no matter what caused it: a toggle, the system preference, the <code>F.darkTheme</code> property, or page code that sets the CSS classes itself.
+			Changes within the same task are combined into one notification, and a change that is undone again in the same task is not reported at all.
+		</p>
+
+		<div class="member" data-aliases="theme">
+			<h3 id="darkthemechanging">darkthemechanging</h3>
+			<p>
+				The theme has changed.
+				The CSS classes are set, so everything that decides by class is correct now, but the colours on screen are still transitioning towards their new values.
+			</p>
+			<p>
+				The event has the following additional property:
+			</p>
+			<ul>
+				<li><code>dark</code> (Boolean): Indicates whether the page now uses the dark theme.</li>
+			</ul>
+		</div>
+
+		<div class="member" data-aliases="theme settled transitionend">
+			<h3 id="darkthemechange">darkthemechange</h3>
+			<p>
+				The theme has changed and the colours have settled.
+				This is the event to use for anything that reads computed colours, like a canvas, an SVG or a chart that has to match the page background.
+				Reading them any earlier returns the previous colour or a half-interpolated value.
+			</p>
+			<p>
+				It is also sent when no transition runs at all, which happens when the user has asked for reduced motion at the system level, while transitions are disabled by a CSS class, or when the colour is the same in both themes.
+				A handler that waits for this event will not be left waiting.
+			</p>
+			<p>
+				It is never sent with intermediate colours.
+				While a page is not being rendered, in a background tab or a hidden window, the browser does not advance transitions at all, and the event is then sent once the page is rendered again.
+				Anything that only needs to know that the theme changed, without reading colours, should use <a href="#darkthemechanging"><code>darkthemechanging</code></a>, which is not delayed.
+			</p>
+			<p>
+				The event has the following additional property:
+			</p>
+			<ul>
+				<li><code>dark</code> (Boolean): Indicates whether the page now uses the dark theme.</li>
+			</ul>
+		</div>
+
+		<div class="member" data-aliases="theme persist storage">
+			<h3 id="darkthemeselect">darkthemeselect</h3>
+			<p>
+				The theme selection has changed.
+				This can happen without the theme itself changing, for example when the selection moves from <code>"dark"</code> to <code>"auto"</code> while the system prefers a dark theme.
+				It is the event to persist the selection with.
+			</p>
+			<p>
+				The event has the following additional property:
+			</p>
+			<ul>
+				<li><code>darkTheme</code> (String): The new selection, one of <code>"auto"</code>, <code>"light"</code> or <code>"dark"</code>.</li>
+			</ul>
+		</div>
+
+		<h2 id="settled-colors">Using the settled colours</h2>
+		<p>
+			The example below reads the effective background colour of the page whenever the theme has settled and shows it.
+			The exclamation mark in the event name makes the handler run immediately as well, so the same code covers the initial state and every later change.
+		</p>
+		<div class="example no-frontfire" data-source-highlight="darkthemechange|effectiveBackgroundColor">
+			<p>
+				Page background colour: <span id="settled-color"></span>
+			</p>
+			<script>
+				/*hideline*/F.onReady(() => {
+				F("html").on("darkthemechange!", () => {
+					F("#settled-color").textContent = F("body").effectiveBackgroundColor.toCSS();
+				});
+				/*hideline*/});
+			</script>
+		</div>
+		<p>
+			The waiting itself is available on its own as the <a href="frontfire-core.html#afterTransition"><code>afterTransition()</code></a> method, for any property of any element.
+		</p>
+
+		<h2 id="methods">Plugin methods</h2>
+
+		<div class="member">
+			<h3 id="deinit">deinit</h3>
+			<ul>
+				<li><code>deinit()</code> → this (Frontfire)</li>
+			</ul>
+			<p>
+				Deinitializes the plugin, so the checkbox no longer selects the theme and no longer follows it.
+				Its checked state is left as it is, because that is part of the document and not something the plugin has added.
+			</p>
+			<p>
+				Calling this is not required to avoid a memory leak: the plugin only holds a weak reference to the checkbox, so a checkbox that was removed from the document is collected along with its handlers anyway.
+				It is useful to detach a checkbox that stays in the document.
+			</p>
+		</div>
+
+		<h2 id="options">Options</h2>
+		<p>
+			The following <a href="frontfire-ui-options.html">options</a> are available for the theme toggle:
+		</p>
+		<table class="p no-border no-vgrid no-outer-padding top">
+			<thead>
+				<tr>
+					<th>Name</th>
+					<th>Type</th>
+					<th>Description</th>
+					<th>Default</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>implicitAuto</code></td>
+					<td>Boolean</td>
+					<td>Indicates whether selecting the theme that the system already prefers selects “auto” instead. Ignored for three-state checkboxes because they can select “auto” explicitly.</td>
+					<td>true</td>
+				</tr>
+			</tbody>
+		</table>
+	</main>
+
+	<footer>
+		<div class="full-page-width">
+			Copyright © 2022–2023, Yves Goergen, <a href="https://ygoe.de">ygoe.de</a><br>
+			All rights reserved. See the licence notes.
+		</div>
+	</footer>
+
+	<script src="res/doc.js"></script>
+</body>
+</html>

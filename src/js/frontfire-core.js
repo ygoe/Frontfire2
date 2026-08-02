@@ -2938,6 +2938,121 @@
 		}
 	};
 
+	// Extra time to wait after the declared transition duration has passed, when the browser reports
+	// no running transition to wait for. Covers the delay between changing the style and the
+	// transition actually starting, and timer inaccuracy.
+	const transitionSettleMargin = 50;
+
+	// Calls a handler once the transitions of the specified CSS properties on the first selected
+	// element have settled, so that the affected computed styles have their final values.
+	// Returns an object with a cancel() method that forgets a pending handler call.
+	//
+	// properties: (Optional)
+	//   (String) A space-separated list of CSS property names to wait for.
+	//   (Array) The CSS property names to wait for.
+	//   If unset, all transitions of the element are considered.
+	// handler: (Function) The handler to call.
+	//
+	// This must be called after the style change was made, so that the started transitions can be
+	// found and the computed transition duration describes the new state.
+	// The handler is also called when no transition runs at all. That happens with a zero duration
+	// (from the no-transitions or no-initial-transitions CSS classes, or a reduced motion setting
+	// at the system level) and when the property value did not actually change.
+	// A running transition is always awaited to its end, so the handler never sees an intermediate
+	// value. While a page is not being rendered, in a background tab or a hidden window, the browser
+	// does not advance transitions; the handler then runs once the page is rendered again.
+	//
+	// NOTE: The transitionend and transitioncancel events are deliberately not used. They also fire
+	// for descendant elements, from where they bubble up, and transitioncancel is not fired at all
+	// if the transition was cancelled by removing the element from the document, which would leave
+	// the handler waiting forever.
+	Frontfire_prototype.afterTransition = function (properties, handler) {
+		if (isFunction(properties)) {
+			handler = properties;
+			properties = undefined;
+		}
+		let element = this.first;
+		if (!element) return;   // Nothing to do
+		let propertyNames = splitBySpace(properties);
+
+		// Find the longest transition among the matching properties. All three lists are
+		// comma-separated; the duration and delay lists are repeated to the length of the property
+		// list if they are shorter.
+		let style = getComputedStyle(element);
+		let styleProperties = style.transitionProperty.split(",");
+		let durations = style.transitionDuration.split(",");
+		let delays = style.transitionDelay.split(",");
+		let maxTime = 0;
+		styleProperties.forEach((styleProperty, index) => {
+			styleProperty = styleProperty.trim();
+			if (propertyNames.length > 0 &&
+				styleProperty !== "all" &&
+				!propertyNames.includes(styleProperty)) return;
+			let duration = parseFloat(durations[index % durations.length]) || 0;
+			let delay = Math.max(0, parseFloat(delays[index % delays.length]) || 0);
+			maxTime = Math.max(maxTime, duration + delay);
+		});
+
+		let cancelled = false;
+		let timeout;
+		const cancel = () => {
+			cancelled = true;
+			clearTimeout(timeout);
+		};
+		const finish = () => {
+			if (cancelled) return;
+			cancel();
+			handler();
+		};
+
+		if (maxTime === 0) {
+			// No transition will run. Notify as soon as possible, but not synchronously so that the
+			// handler is always called the same way. requestAnimationFrame cannot be used because
+			// it is paused while the page is not being rendered.
+			timeout = setTimeout(finish, 0);
+		}
+		else {
+			waitForTransitions();
+		}
+
+		// Waits for the transitions that are currently running on the element.
+		//
+		// afterCancel: Indicates whether a previously awaited transition was just cancelled.
+		function waitForTransitions(afterCancel) {
+			let transitions = getTransitions();
+			if (transitions.length === 0) {
+				if (afterCancel) {
+					// Cancelling applies the final value immediately, and an element that was
+					// removed from the document will not transition anymore either
+					finish();
+				}
+				else {
+					// The property value has probably not changed, so no transition was started.
+					// Fall back to the declared duration because nothing can be awaited.
+					timeout = setTimeout(finish, maxTime * 1000 + transitionSettleMargin);
+				}
+				return;
+			}
+			Promise.all(transitions.map(transition => transition.finished)).then(
+				finish,
+				// A cancelled transition may have been replaced by another one towards a new value
+				() => !cancelled && waitForTransitions(true));
+		}
+
+		// Returns the running transitions of the element for the specified CSS properties.
+		function getTransitions() {
+			return element.getAnimations().filter(animation =>
+				isString(animation.transitionProperty) &&
+				(propertyNames.length === 0 ||
+					propertyNames.includes(animation.transitionProperty)));
+		}
+
+		return {
+			// Forgets the pending handler call.
+			cancel: cancel
+		};
+	};
+
 
 	// ==================== Forms methods ====================
 

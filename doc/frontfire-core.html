@@ -1,7 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-initial-transitions auto-dark">
 <head>
 	<meta charset="utf-8">
+	<script>
+		// Apply the dark theme before the page is rendered to avoid a flash
+		try {
+			let darkTheme = localStorage.getItem("dark-theme") || "auto";
+			document.documentElement.classList.toggle("auto-dark", darkTheme === "auto");
+			document.documentElement.classList.toggle("dark", darkTheme === "dark" ||
+				darkTheme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+		}
+		catch { }
+	</script>
 	<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 	<title>Frontfire Core documentation</title>
 	<link rel="stylesheet" href="../src/css/build/frontfire-ui-complete.min.css">
@@ -1208,6 +1218,9 @@ F(".box").classList = ["box", "panel"];
 					An element uses the dark theme if itself or any parent has the <code class="css-class">dark</code> CSS class and no intermediate parent has the <code class="css-class">not-dark</code> CSS class.
 					If there are no Nodes selected, false is returned.
 				</p>
+				<p class="see-also">
+					See also: <a href="#darkTheme">Frontfire.darkTheme</a>
+				</p>
 				<p class="history">
 					Added in v2.1.0
 				</p>
@@ -2358,6 +2371,42 @@ nodesF.style({
 				Also, while the DOM method provides the “once” and “signal” options, these will remove the event handler without telling anybody so our registrations would not be updated correctly.
 				It’s for this essential behavioural difference that the Frontfire methods deliberately use different (and shorter) names.
 			</p>
+
+			<div class="member" data-aliases="transitionend settled">
+				<h3 id="afterTransition">afterTransition</h3>
+				<ul>
+					<li><code>afterTransition(properties, handler)</code> → Object</li>
+					<li><code>afterTransition(handler)</code> → Object</li>
+				</ul>
+				<p>
+					Calls a handler once the transitions of the specified CSS properties on the first selected element have settled, so that the affected computed styles have their final values.
+					The properties are a space-separated list of CSS property names, or an array of them.
+					If they are omitted, all transitions of the element are considered.
+					The returned object provides a <code>cancel()</code> method that forgets a pending handler call.
+				</p>
+				<p>
+					This must be called after the style change was made, so that the started transitions can be found.
+				</p>
+				<p>
+					The handler is called exactly once, and never with an intermediate value.
+					A running transition is always awaited to its end, even if that takes longer than its declared duration: while a page is not being rendered, in a background tab or a hidden window, the browser does not advance transitions, and the handler then runs once the page is rendered again.
+					If the value changes again while the handler is waiting, it waits for the new transition instead.
+					If the transition is cancelled, by disabling transitions or by removing the element from the document, the value is final at that moment and the handler runs.
+				</p>
+				<p>
+					The handler is also called when no transition runs at all.
+					That happens with a zero duration, from the <code class="css-class">no-transitions</code> or <code class="css-class">no-initial-transitions</code> CSS classes or a reduced motion setting at the system level, and when the property value did not actually change.
+					Waiting for the <code>transitionend</code> event alone would leave the handler waiting forever in these cases, and would also react to transitions of descendant elements, which bubble up to the element the handler is attached to.
+				</p>
+<div class="code">element.F.style = { backgroundColor: "black" };
+element.F.afterTransition("background-color", () => {
+	console.log(element.F.effectiveBackgroundColor.toCSS());
+});
+</div>
+				<p class="history">
+					Added in v2.1.0
+				</p>
+			</div>
 
 			<div class="member" data-aliases="chaining">
 				<h3 id="forwardEvent">forwardEvent</h3>
@@ -5275,6 +5324,30 @@ catch (error) {
 				</p>
 			</div>
 
+			<div class="member" data-aliases="chaining checkbox">
+				<h3 id="darkThemeToggle">darkThemeToggle</h3>
+				<p>
+					<span class="plugin">Plugin:</span> <a href="frontfire-ui-darktheme.html#toggle">DarkTheme</a>
+				</p>
+				<ul>
+					<li><code>darkThemeToggle(options)</code> → this</li>
+				</ul>
+				<p>
+					Makes each selected checkbox select the dark theme.
+					Only the behaviour is added, the appearance of the checkbox is left to the page.
+					See the plugin page for examples.
+				</p>
+				<p>
+					This is automatically called for elements matching the selector <code data-lang="css">input[type=checkbox].dark-theme-toggle</code>.
+				</p>
+				<p class="see-also">
+					See also: <a href="#darkTheme">Frontfire.darkTheme</a>
+				</p>
+				<p class="history">
+					Added in v2.1.0
+				</p>
+			</div>
+
 			<div class="member" data-aliases="chaining">
 				<h3 id="draggable">draggable</h3>
 				<p>
@@ -5744,6 +5817,30 @@ catch (error) {
 				</p>
 				<p class="see-also">
 					See also: <a href="#modal-static">Frontfire.modal()</a> (static method)
+				</p>
+			</div>
+
+			<div class="member" data-aliases="light selection">
+				<h3 id="darkTheme">darkTheme</h3>
+				<p>
+					<span class="plugin">Plugin:</span> <a href="frontfire-ui-darktheme.html#darkTheme">DarkTheme</a>
+				</p>
+				<ul>
+					<li><code>Frontfire.darkTheme</code> → String</li>
+				</ul>
+				<p>
+					Gets or sets the dark theme selection: <code>"auto"</code>, <code>"light"</code> or <code>"dark"</code>.
+					Setting a value adds or removes the <code class="css-class">auto-dark</code> and <code class="css-class">dark</code> CSS classes of the <code data-lang="html">&lt;html&gt;</code> element and has no other effect, so setting those classes directly is equivalent.
+					The value is taken literally; selecting the theme that the system already prefers does not select <code>"auto"</code>.
+				</p>
+				<p>
+					The theme that is in effect for an element is a different question and is read with the <a href="#dark"><code>dark</code></a> property.
+				</p>
+				<p class="see-also">
+					See also: <a href="#dark">Frontfire.dark</a>, <a href="#darkThemeToggle">Frontfire.darkThemeToggle()</a>
+				</p>
+				<p class="history">
+					Added in v2.1.0
 				</p>
 			</div>
 

@@ -60,6 +60,14 @@ body
 	transition: none !important;
 }
 
+// Disables all transitions until the page has been loaded. The class is removed by the dark theme
+// module, so it is only useful on the document element.
+*.no-initial-transitions,
+.no-initial-transitions *
+{
+	transition: none !important;
+}
+
 // Restrict motion when the user has requested this at a system level.
 // Source: https://github.com/csstools/sanitize.css/blob/main/reduce-motion.css
 @media (prefers-reduced-motion: reduce)

@@ -27,6 +27,7 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 // Import all modules of the minimal profile
+import "./plugins/darktheme";
 import "./plugins/draggable";
 import "./plugins/dropdown";
 import "./plugins/form";

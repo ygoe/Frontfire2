@@ -1,7 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-initial-transitions auto-dark">
 <head>
 	<meta charset="utf-8">
+	<script>
+		// Apply the dark theme before the page is rendered to avoid a flash
+		try {
+			let darkTheme = localStorage.getItem("dark-theme") || "auto";
+			document.documentElement.classList.toggle("auto-dark", darkTheme === "auto");
+			document.documentElement.classList.toggle("dark", darkTheme === "dark" ||
+				darkTheme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+		}
+		catch { }
+	</script>
 	<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 	<title>Frontfire UI: ColorPicker documentation</title>
 	<link rel="stylesheet" href="../src/css/build/frontfire-ui-complete.min.css">

@@ -15,69 +15,30 @@ document.documentElement.F.autostart();
 F("header").append('<div class="spacer">');
 let darkThemeBox = F(`<div id="dark-theme-box">
 	<svg class="light-icon" viewBox="0 0 15 15"><path d="M6.75 12L6.75 15L8.25 15L8.25 12L6.75 12ZM3.79 10.15L1.67 12.27L2.73 13.33L4.85 11.21L3.79 10.15ZM10.15 11.21L12.27 13.33L13.33 12.27L11.21 10.15L10.15 11.21ZM7.5 4.25C9.29 4.25 10.75 5.71 10.75 7.5C10.75 9.29 9.29 10.75 7.5 10.75C5.71 10.75 4.25 9.29 4.25 7.5C4.25 5.71 5.71 4.25 7.5 4.25ZM3 6.75L-0 6.75L-0 8.25L3 8.25L3 6.75ZM12 8.25L15 8.25L15 6.75L12 6.75L12 8.25ZM11.21 4.85L13.33 2.73L12.27 1.67L10.15 3.79L11.21 4.85ZM4.85 3.79L2.73 1.67L1.67 2.73L3.79 4.85L4.85 3.79ZM8.25 3L8.25 -0L6.75 0L6.75 3L8.25 3Z"/></svg>
-	<span id="dark-theme-switch"></span>
+	<input type="checkbox" id="dark-theme-switch" class="dark-theme-toggle toggle-switch">
 	<svg class="dark-icon" viewBox="0 0 15 15"><path d="M13.61 12.99C12.27 14.24 10.47 15 8.5 15C4.36 15 1 11.64 1 7.5C1 3.36 4.36 0 8.5 0C9.06 0 9.6 0.06 10.12 0.18C8.24 1.43 7 3.57 7 6C7 9.73 9.93 12.79 13.61 12.99Z"/></svg>
 </div>`);
 F("header").append(darkThemeBox);
+darkThemeBox.frontfire();
 
-F("#dark-theme-switch").toggleSwitch();
-let darkThemeSwitch = F("#dark-theme-switch").toggleSwitch;
-let darkSchemeMql = window.matchMedia("(prefers-color-scheme: dark)");
-
-// Disable dark theme transitions until after the page has been set up
-document.documentElement.classList.add("no-transitions");
-setTimeout(() => document.documentElement.classList.remove("no-transitions"), 100);
-
-// Handle user selection
-F("#dark-theme-switch").on("change", () => {
-	applyTheme(darkThemeSwitch.state);
-	// Only save selection if it's different from the system theme; otherwise, delete it
-	let newTheme = darkThemeSwitch.state === darkSchemeMql.matches ? null : darkThemeSwitch.state ? "dark" : "light";
-	accessLocalStorage("color-theme", newTheme);
-});
-
-// Listen to system dark theme changes
-darkSchemeMql.addEventListener("change", event => {
-	applyTheme(event.matches);
-	// Always clear user selection after live system change
-	accessLocalStorage("color-theme", null);
-});
-
-// Initialise dark theme from user selection/system theme
-let colorTheme = accessLocalStorage("color-theme");
-let defaultTheme = darkSchemeMql.matches ? "dark" : "light";
-if (colorTheme === defaultTheme) {
-	// Set user selection now matches system theme, system theme must have been changed since last
-	// user selection on this page: clear user selection
-	accessLocalStorage("color-theme", null);
-	colorTheme = null;
-}
-if (!F.isSet(colorTheme))
-	colorTheme = defaultTheme;
-applyTheme(colorTheme === "dark");
-
-function applyTheme(dark) {
-	darkThemeSwitch.state = dark;
-	if (document.documentElement.classList.contains("dark") === dark)
-		return;   // Already set, nothing to do, avoid double events
-	document.documentElement.classList.toggle("dark", dark);
-	document.documentElement.F.on("transitionend!", () => F("meta[name=theme-color]").setAttribute("content", F("header").computedStyle.backgroundColor));
-	document.documentElement.F.trigger("darkthemechange");
-}
-
-function accessLocalStorage(key, value) {
+// Remember the user selection, and forget it again when the system theme is followed.
+// The stored value is read back by the script in the document head, before the page is rendered.
+F("html").on("darkthemeselect", event => {
 	try {
-		if (arguments.length === 1)
-			return localStorage.getItem(key);
-		if (F.isSet(value))
-			localStorage.setItem(key, value);
+		if (event.darkTheme !== "auto")
+			localStorage.setItem("dark-theme", event.darkTheme);
 		else
-			localStorage.removeItem(key);
+			localStorage.removeItem("dark-theme");
 	}
 	catch (error) {
 		console.error(error);
 	}
-}
+});
+
+// Follow the theme with the browser UI colour, using the settled colours
+F("html").on("darkthemechange!", () => {
+	F("meta[name=theme-color]").setAttribute("content", F("header").computedStyle.backgroundColor);
+});
 
 
 // ==================== Side navigation ====================
