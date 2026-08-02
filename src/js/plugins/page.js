@@ -33,7 +33,7 @@ F.undimBackground = function () {
 	document.body.classList.remove(dimmedClass);
 	backgroundLayer.classList.add("closing");
 	backgroundLayer.style.opacity = "0";
-	backgroundLayer.on("transitionend", e => {
+	backgroundLayer.afterTransition("opacity", () => {
 		if (!document.body.classList.contains(dimmedClass)) {
 			// No other layer appeared in the meantime
 			document.body.classList.remove(dimmingClass);

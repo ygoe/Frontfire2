@@ -62,6 +62,9 @@ function createDropdown(options) {
 	let element = this.first;
 	if (!element) return;   // Nothing to do
 
+	// Read the options of the previous activation before they are replaced. They are needed to end
+	// a close that is still in progress.
+	let prevOpt = F.loadOptions("dropdown", element);
 	let opt = F.initOptions("dropdown", element, {}, options);
 	let target = F(opt.target).first;
 	if (!target) {
@@ -74,8 +77,12 @@ function createDropdown(options) {
 	if (oldContainer?.classList.contains(dropdownContainerClass)) {
 		if (oldContainer.classList.contains("closed")) {
 			// Already closed but the transition hasn't completed yet. Bring it to an end right now.
+			// The pending close handler would move the element out of the new container. It is
+			// cancelled here and cannot clean up the old dropdown anymore.
+			prevOpt._closeHandle?.cancel();
 			document.body.append(element);
 			oldContainer.remove();
+			prevOpt._background?.remove();
 		}
 		else {
 			return element.F.dropdown;   // Already open
@@ -442,7 +449,7 @@ function closeDropdown() {
 	container.classList.add("closed");
 	opt._background?.classList.remove("open");
 	opt._background?.classList.add("closed");
-	container.F.on("transitionend", () => {
+	opt._closeHandle = container.F.afterTransition("opacity", () => {
 		if (opt._wasConnected)
 			document.body.append(element);
 		container.remove();

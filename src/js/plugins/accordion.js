@@ -147,15 +147,11 @@ function expand(indexOrItem) {
 			return;   // Already expanded
 		}
 		content.style.height = content.scrollHeight + "px";   // animate to desired height
-		function onTransitionEnd(event) {
-			if (event.propertyName == "height") {
-				content.style.height = "auto";   // allow free layout again after animation has completed
-				content.F.off("transitionend", onTransitionEnd);
-				content.classList.remove("ff-fixed-height");
-			}
-		}
-		content.F.on("transitionend", onTransitionEnd);
 		item.classList.add("expanded");
+		content.F.afterTransition("height", () => {
+			content.style.height = "auto";   // allow free layout again after animation has completed
+			content.classList.remove("ff-fixed-height");
+		});
 
 		accordion.F.trigger("itemExpand", { bubbles: true }, { item: item });
 

@@ -77,6 +77,9 @@
 			<li><a href="frontfire-ui-modal.html">Modal</a> plugin: Enter key with Shift key does not trigger the default action anymore to allow line breaks in <code data-lang="html">&lt;textarea&gt;</code> inputs</li>
 			<li><a href="frontfire-ui-message.html#closable">Closable message</a> and <a href="frontfire-ui-notification.html">notification</a> elements were removed after a fixed time instead of after their transition</li>
 			<li><a href="frontfire-ui-form.html#three-state">Three-state checkbox</a> did not back up an indeterminate state that was set before the plugin was applied, so the next click skipped a state</li>
+			<li><a href="frontfire-ui-dropdown.html">Dropdown</a> plugin: The dropdown was not removed from the page and the <a href="frontfire-ui-dropdown.html#closed"><code>closed</code></a> event was not triggered when closing it while transitions are disabled, like with reduced motion</li>
+			<li><a href="frontfire-ui-accordion.html">Accordion</a> plugin: An item that was expanded while transitions are disabled kept the height of its content at that moment and did not grow with its content anymore</li>
+			<li><a href="frontfire-ui-page.html#dimmer">Background dimmer</a> layer was not removed while transitions are disabled</li>
 		</ul>
 		<h3 class="no-toc">Breaking changes</h3>
 		<ul>
