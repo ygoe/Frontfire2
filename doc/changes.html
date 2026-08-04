@@ -57,6 +57,7 @@
 			<li><a href="frontfire-ui-selectable.html">Selectable</a> plugin: Added <a href="frontfire-ui-selectable.html#isDropdownOpen"><code>isDropdownOpen</code></a> property and <a href="frontfire-ui-selectable.html#closeDropdown"><code>closeDropdown</code></a> and <a href="frontfire-ui-selectable.html#openDropdown"><code>openDropdown</code></a> methods</li>
 			<li>Extended <a href="frontfire-core.html#scrollIntoView"><code>F.scrollIntoView()</code></a> to support string parameters for margins to specify relative fill space</li>
 			<li><a href="frontfire-ui-form.html#submit-lock-lock">Form submit lock</a>: added <code>showLoadingIndicator</code> parameter to <code>lock()</code> method</li>
+			<li><a href="frontfire-ui-slider.html">Slider</a> plugin: Added <a href="frontfire-ui-slider.html#secondary-scale">secondary scale</a> with the <a href="frontfire-ui-slider.html#secondaryTicks"><code>secondaryTicks</code></a> option and method</li>
 			<li><a href="frontfire-ui-darktheme.html">DarkTheme</a> module</li>
 			<li>Added <a href="frontfire-core.html#afterTransition"><code>Frontfire.afterTransition</code></a></li>
 		</ul>
@@ -80,6 +81,7 @@
 			<li><a href="frontfire-ui-dropdown.html">Dropdown</a> plugin: The dropdown was not removed from the page and the <a href="frontfire-ui-dropdown.html#closed"><code>closed</code></a> event was not triggered when closing it while transitions are disabled, like with reduced motion</li>
 			<li><a href="frontfire-ui-accordion.html">Accordion</a> plugin: An item that was expanded while transitions are disabled kept the height of its content at that moment and did not grow with its content anymore</li>
 			<li><a href="frontfire-ui-page.html#dimmer">Background dimmer</a> layer was not removed while transitions are disabled</li>
+			<li><a href="frontfire-ui-slider.html#ticks-labels">Slider tick labels</a> of horizontal sliders are now centred at their tick and only shifted as far as necessary to keep the text inside the slider, instead of aligning the first and last label with the slider ends</li>
 		</ul>
 		<h3 class="no-toc">Breaking changes</h3>
 		<ul>

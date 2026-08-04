@@ -129,12 +129,9 @@
 				&::after
 				{
 					left: 0;
-					transform: translate(-50%, 0);
+					// The offset keeps the label inside the slider and is set by the plugin
+					transform: translate(calc(-50% + var(--ff-slider-label-offset, 0px)), 0);
 				}
-				// Align the first and last label with the slider ends,
-				// shifted outwards by a third of a handle (almost the handle's travel range)
-				&.first::after { transform: translate(calc(var(--slider-handle-length) * -0.33), 0); }
-				&.last::after { transform: translate(calc(-100% + var(--slider-handle-length) * 0.33), 0); }
 				&:not(.opposite)
 				{
 					top: -5px;

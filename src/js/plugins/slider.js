@@ -181,7 +181,6 @@ function slider(options) {
 				mainTickPlacement = "topleft";
 
 			let minTick = Math.ceil(opt.min / opt.smallStep) * opt.smallStep;
-			let firstLabelF, lastLabelF;
 			for (let value = minTick; value <= opt.max; value += opt.smallStep) {
 				value = F.round(value, decimals);
 				let large = value / opt.largeStep === Math.trunc(value / opt.largeStep);
@@ -208,36 +207,61 @@ function slider(options) {
 				}
 				if (opt.smallTickLabels || opt.largeTickLabels && large) {
 					ticksF.dataset.label = value;
-					if (!firstLabelF) firstLabelF = ticksF;
-					lastLabelF = ticksF;
 				}
 			}
-			// Align the first and last labelled tick with the slider ends
-			firstLabelF?.classList.add("first");
-			lastLabelF?.classList.add("last");
 		}
 
 		// Draws the secondary scale ticks with their custom text labels.
 		function drawSecondaryTicks(labels) {
 			ticks.F.querySelectorAll(".secondary").remove();
 			opt.secondaryTicks = labels;
-			if (!labels) return;
+			if (labels) {
+				// The secondary scale takes the side opposite the main ticks
+				let secondaryOpposite = opt.tickPlacement !== "bottomright";
+				labels.forEach(item => {
+					let pos = getPosFromValue(item.value);
+					let tick = F.c("div");
+					tick.classList.add("large", "secondary");
+					if (secondaryOpposite) tick.classList.add("opposite");
+					tick.style[startAttr] = pos + "%";
+					tick.dataset.label = item.label;
+					ticks.append(tick);
+				});
+			}
+			alignTickLabels();
+		}
 
-			// The secondary scale takes the side opposite the main ticks
-			let secondaryOpposite = opt.tickPlacement !== "bottomright";
-			labels.forEach((item, index) => {
-				let pos = getPosFromValue(item.value);
-				let tick = F.c("div");
-				tick.classList.add("large", "secondary");
-				if (secondaryOpposite) tick.classList.add("opposite");
-				if (index === 0) tick.classList.add("first");
-				if (index === labels.length - 1) tick.classList.add("last");
-				tick.style[startAttr] = pos + "%";
-				tick.dataset.label = item.label;
-				ticks.append(tick);
+		// Centres each tick label on its tick, shifted only as far as necessary to keep the text
+		// inside the slider. Must be called after the ticks were added to the document because it
+		// measures the rendered labels.
+		function alignTickLabels() {
+			// Vertical labels are a single line high and stay centred on their tick
+			if (isVertical) return;
+
+			let ticksLength = ticks.F.borderWidth;
+			if (!ticksLength) return;   // Not visible, cannot measure
+
+			// Labels may reach into the slider border which is half a handle wide, but not fill it up
+			let overhang = parseFloat(slider.F.computedStyle.borderLeftWidth) * 0.66;
+
+			// Measure all labels before setting any offset, to avoid repeated layout calculations
+			let labelTicks = ticks.F.querySelectorAll("[data-label]").array;
+			let labelLengths = labelTicks.map(tick =>
+				parseFloat(getComputedStyle(tick, "::after").width));
+			labelTicks.forEach((tick, index) => {
+				let labelLength = labelLengths[index];
+				let start = parseFloat(tick.style[startAttr]) / 100 * ticksLength - labelLength / 2;
+				let end = start + labelLength;
+				let offset = 0;
+				if (start < -overhang)
+					offset = -overhang - start;
+				else if (end > ticksLength + overhang)
+					offset = ticksLength + overhang - end;
+				tick.style.setProperty("--ff-slider-label-offset", offset + "px");
 			});
 		}
 
+		opt._alignTickLabels = alignTickLabels;
 		opt._setSecondaryTicks = drawSecondaryTicks;
 		drawSecondaryTicks(opt.secondaryTicks);
 
@@ -616,9 +640,19 @@ function sliderSecondaryTicks(labels) {
 	});
 }
 
+// Updates the tick label alignment of all selected sliders. This needs to be called after the
+// slider size has changed. It is called automatically after the window has been resized.
+function sliderUpdate() {
+	return this.forEach(slider => {
+		let opt = F.loadOptions("slider", slider);
+		opt?._alignTickLabels();
+	});
+}
+
 F.registerPlugin("slider", slider, {
 	defaultOptions: sliderDefaults,
 	methods: {
+		update: sliderUpdate,   // undocumented, for internal use
 		value: {
 			get: getSliderValue,
 			set: setSliderValue
@@ -629,4 +663,9 @@ F.registerPlugin("slider", slider, {
 	selectors: [
 		".slider"
 	]
+});
+
+F(window).on("resize", () => {
+	// Update the tick label alignment for all initialized sliders
+	F("." + sliderClass).slider.update();
 });

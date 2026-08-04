@@ -71,6 +71,7 @@
 		<p>
 			Note that the ticks and labels are always placed outside of the slider core element and additional margin space needs to be reserved for them.
 			For horizontal sliders, <code data-lang="style-value">1em</code> is usually sufficient, for vertical sliders it depends on the length of the labels.
+			Each label of a horizontal slider is centred at its tick and only shifted as far as necessary to keep the text inside the slider.
 		</p>
 		<div class="example p no-frontfire" data-source-highlight="slider">
 			<div class="slider" style="margin-top: 1em;"></div>
@@ -150,7 +151,7 @@
 		</p>
 		<p>
 			The secondary scale is purely visual: its ticks have no snapping effect on the slider thumb.
-			For horizontal sliders, the first label is left-aligned and the last label is right-aligned so that they don’t overflow the container.
+			For horizontal sliders, each label is centred at its tick and only shifted as far as necessary to keep the text inside the slider.
 			Overlapping label texts are not handled.
 			When the <code>tickPlacement</code> option is set to “both”, the secondary scale takes precedence and the main ticks are only shown on the default side.
 		</p>
