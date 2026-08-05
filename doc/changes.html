@@ -60,6 +60,7 @@
 			<li><a href="frontfire-ui-slider.html">Slider</a> plugin: Added <a href="frontfire-ui-slider.html#secondary-scale">secondary scale</a> with the <a href="frontfire-ui-slider.html#secondaryTicks"><code>secondaryTicks</code></a> option and method</li>
 			<li><a href="frontfire-ui-darktheme.html">DarkTheme</a> module</li>
 			<li>Added <a href="frontfire-core.html#afterTransition"><code>Frontfire.afterTransition</code></a></li>
+			<li>The <a href="frontfire-core.html#all"><code>all</code></a>, <a href="frontfire-core.html#any"><code>any</code></a>, <a href="frontfire-core.html#count"><code>count</code></a>, <a href="frontfire-core.html#find"><code>find</code></a>, <a href="frontfire-core.html#findIndex"><code>findIndex</code></a>, <a href="frontfire-core.html#findLast"><code>findLast</code></a>, <a href="frontfire-core.html#findLastIndex"><code>findLastIndex</code></a>, <a href="frontfire-core.html#removeAll"><code>removeAll</code></a>, <a href="frontfire-core.html#skipWhile"><code>skipWhile</code></a> and <a href="frontfire-core.html#takeWhile"><code>takeWhile</code></a> methods of Frontfire also accept a CSS selector string like <a href="frontfire-core.html#where"><code>where</code></a></li>
 		</ul>
 		<h3 class="no-toc">Bugfixes</h3>
 		<ul>
@@ -82,6 +83,8 @@
 			<li><a href="frontfire-ui-accordion.html">Accordion</a> plugin: An item that was expanded while transitions are disabled kept the height of its content at that moment and did not grow with its content anymore</li>
 			<li><a href="frontfire-ui-page.html#dimmer">Background dimmer</a> layer was not removed while transitions are disabled</li>
 			<li><a href="frontfire-ui-slider.html#ticks-labels">Slider tick labels</a> of horizontal sliders are now centred at their tick and only shifted as far as necessary to keep the text inside the slider, instead of aligning the first and last label with the slider ends</li>
+			<li><a href="frontfire-core.html#where"><code>Frontfire.where</code></a> called the predicate function with only one argument and ignored <code>thisArg</code>, unlike documented</li>
+			<li><a href="frontfire-core.html#frontfire"><code>Frontfire.frontfire</code></a> and <a href="frontfire-core.html#autostart"><code>Frontfire.autostart</code></a> raised an error when the selected nodes contain the document, the window or a text node; such nodes are now handled or skipped</li>
 		</ul>
 		<h3 class="no-toc">Breaking changes</h3>
 		<ul>
@@ -95,6 +98,7 @@
 			<li><a href="frontfire-core.html#clone"><code>Frontfire.clone</code></a>: Handles content of template elements conveniently</li>
 			<li><a href="frontfire-ui-gallery.html#last-row-size">Gallery</a> plugin: Improved last row size handling</li>
 			<li>Renamed <code>Frontfire.sleep</code> to <a href="frontfire-core.html#delay"><code>Frontfire.delay</code></a>, old name kept as alias</li>
+			<li>A CSS selector in <a href="frontfire-core.html#where"><code>Frontfire.where</code></a> and <a href="frontfire-core.html#matches"><code>Frontfire.matches</code></a> no longer raises an error for nodes that are no Elements, like text nodes; those nodes never match</li>
 		</ul>
 
 		<hr class="double-margin">

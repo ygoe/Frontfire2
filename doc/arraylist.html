@@ -1002,12 +1002,14 @@ arr.L.remove(3);
 			<div class="member" data-aliases="delete">
 				<h3 id="removeAll">removeAll</h3>
 				<ul>
+					<li><code>removeAll()</code> → ArrayList</li>
 					<li><code>removeAll(predicate)</code> → ArrayList</li>
 					<li><code>removeAll(predicate, thisArg)</code> → ArrayList</li>
 				</ul>
 				<p>
 					Removes and returns all items from the array that satisfy a condition.
-					If no items were removed, the return valus is an empty array.
+					If no predicate is specified, all items are removed.
+					If no items were removed, the return value is an empty array.
 					The predicate function gets three arguments:
 				</p>
 				<ol>
@@ -1092,7 +1094,7 @@ arr.L.removeLast();
 					If the start is negative, it is counted from the end, i.e. -1 is the last, -2 the second-last item, etc.
 					If count is omitted, all items from the start index to the end of the array are removed.
 					If count is negative, the items until (excluding) the count index from the end of the array are removed, i.e. -1 keeps the last, -2 keeps the 2 last items, etc.
-					If no items were removed, the return valus is an empty array.
+					If no items were removed, the return value is an empty array.
 				</p>
 <div class="code">let arr = [1, 2, 3, 4, 5, 6, 7, 8];
 arr.L.removeRange([2, 3]);

@@ -71,6 +71,10 @@
 	const isFunction = x => typeof x === "function";
 	const distinctIfNeeded = (array, thisLength) => thisLength > 1 ? array.distinct() : array;
 
+	// Returns a condition function that matches a Node against the CSS selector.
+	// Nodes that are no Elements, like text nodes, never match instead of raising an error.
+	const selectorPredicate = selector => n => !!n.matches?.(selector);
+
 	// Version identification
 	Frontfire.version = ArrayList.version;
 
@@ -83,6 +87,24 @@
 	].forEach(name => {
 		Frontfire_prototype[name] = function () {
 			return new Frontfire(ArrayList_prototype[name].apply(this, arguments));
+		};
+	});
+
+	// Add CSS selector support to inherited methods that accept a condition function.
+	// This must come after the return value conversion above so that stays effective for the
+	// methods that appear in both lists. Frontfire overrides of these methods must also be defined
+	// above this, or they replace the selector support again.
+	[
+		"all", "any", "count", "find", "findIndex", "findLast", "findLastIndex", "skipWhile",
+		"takeWhile"
+	].forEach(name => {
+		// Resolves to the conversion above, or through the prototype chain to ArrayList
+		const baseFn = Frontfire_prototype[name];
+		Frontfire_prototype[name] = function (condition, thisArg) {
+			if (isString(condition))
+				condition = selectorPredicate(condition);
+			// None of these methods takes more than these two arguments
+			return baseFn.call(this, condition, thisArg);
 		};
 	});
 
@@ -1429,7 +1451,7 @@
 		}
 		else if (node instanceof Array) {
 			// Other array: copy only the nodes
-			const nodes = node.filter(n => n instanceof Node || node instanceof Window);
+			const nodes = node.filter(n => n instanceof Node || n instanceof Window);
 			if (nodes.length > 0) {
 				if (single)
 					this.array.push(node[0]);
@@ -1439,7 +1461,7 @@
 		}
 		else if (node instanceof ArrayList) {
 			// Other array: copy only the nodes
-			const nodes = node.where(n => n instanceof Node || node instanceof Window).array;
+			const nodes = node.where(n => n instanceof Node || n instanceof Window).array;
 			if (nodes.length > 0) {
 				if (single)
 					this.array.push(node.get(0));
@@ -1602,12 +1624,12 @@
 	// Returns the selected Nodes that match the specified CSS selector, satisfy a condition or are
 	// contained in the specified node collection.
 	// See also: jQuery.filter()
-	Frontfire_prototype.where = function (selector) {
+	Frontfire_prototype.where = function (selector, thisArg) {
 		if (isString(selector)) {
-			return new Frontfire(this.array.filter(n => n.matches(selector)));
+			return new Frontfire(this.array.filter(selectorPredicate(selector)));
 		}
 		else if (isFunction(selector)) {
-			return new Frontfire(this.array.filter(n => selector(n)));
+			return new Frontfire(this.array.filter(selector, thisArg));
 		}
 		else if (selector instanceof NodeList ||
 			selector instanceof HTMLCollection ||
@@ -1702,7 +1724,7 @@
 	// See also: Element.matches(), jQuery.is()
 	Frontfire_prototype.matches = function (selector) {
 		// Check length to return false if there is no node.
-		return this.length > 0 && this.all(n => n.matches(selector));
+		return this.length > 0 && this.all(selectorPredicate(selector));
 	};
 
 
@@ -1884,11 +1906,12 @@
 		return this;   // Support chaining
 	};
 
-	// Removes the selected Nodes that satisfy a condition from their parents.
+	// Removes the selected Nodes that match the specified CSS selector or satisfy a condition from
+	// their parents.
 	// NOTE: The effect of this method differs from the base class ArrayList.removeAll().
 	//       To call the base class implementation, change the interface with the 'L' property.
-	Frontfire_prototype.removeAll = function (predicate) {
-		this.where(predicate).forEach(n => n.remove());
+	Frontfire_prototype.removeAll = function (predicate, thisArg) {
+		this.where(predicate, thisArg).forEach(n => n.remove());
 		return this;   // Support chaining
 	};
 
@@ -3674,9 +3697,14 @@
 	// isAutostart: Indicates whether no-frontfire elements are excluded.
 	// plugins: Apply only these plugins, if specified; otherwise all registered plugins are applied.
 	function applyPlugins(instance, isAutostart, plugins) {
+		// Nodes that cannot contain elements, like the window or text nodes, have no plugin targets
+		instance = instance.where(n => !!n.querySelectorAll);
 		if (!isAutostart) {
-			// Remove all no-frontfire classes from elements to apply CSS
-			instance.querySelectorAll(".no-frontfire").add(instance).classList.remove("no-frontfire");
+			// Remove all no-frontfire classes from elements to apply CSS.
+			// The document can contain elements but has no classList of its own.
+			instance.querySelectorAll(".no-frontfire")
+				.add(instance.where(n => !!n.classList))
+				.classList.remove("no-frontfire");
 		}
 		if (!plugins) {
 			// Only sort the plugins array after it was modified and when it is used again.
