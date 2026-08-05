@@ -463,12 +463,12 @@ arr.L.second = 9;
 				<h3 id="average">average</h3>
 				<ul>
 					<li><code>average()</code> → Number</li>
-					<li><code>average(selector)</code> → Number</li>
+					<li><code>average(valueSelector)</code> → Number</li>
 				</ul>
 				<p>
 					Computes the average value of items in the array.
-					The optional selector function is called for each item of the array and returns the value to use for the average computation.
-					If the selector is omitted, the array must contain numbers only.
+					The optional valueSelector function is called for each item of the array and returns the value to use for the average computation.
+					If the valueSelector is omitted, the array must contain numbers only.
 					If the array is empty, undefined is returned.
 				</p>
 <div class="code">[1, 2, 3, 4].L.average()
@@ -759,13 +759,13 @@ arr.L.second = 9;
 				<h3 id="max">max</h3>
 				<ul>
 					<li><code>max()</code> → Number</li>
-					<li><code>max(selector)</code> → Number</li>
+					<li><code>max(valueSelector)</code> → Number</li>
 				</ul>
 				<p>
 					Computes the maximum value of the items in the array.
-					The optional selector function is called for each item of the array and returns the value to use for the maximum computation.
-					If the selector is omitted, the array must contain numbers only.
-					The selector must return numbers only.
+					The optional valueSelector function is called for each item of the array and returns the value to use for the maximum computation.
+					If the valueSelector is omitted, the array must contain numbers only.
+					The valueSelector must return numbers only.
 					If the array is empty, undefined is returned.
 				</p>
 <div class="code">[1, 2, 3, 4].L.max()
@@ -780,11 +780,11 @@ arr.L.second = 9;
 			<div class="member">
 				<h3 id="maxBy">maxBy</h3>
 				<ul>
-					<li><code>maxBy(selector)</code> → Any</li>
+					<li><code>maxBy(valueSelector)</code> → Any</li>
 				</ul>
 				<p>
-					Returns the item in the array with the maximum value returned by the selector.
-					The selector function is called for each item of the array and returns the value to use for the maximum test.
+					Returns the item in the array with the maximum value returned by the valueSelector.
+					The valueSelector function is called for each item of the array and returns the value to use for the maximum test.
 					If the array is empty, undefined is returned.
 				</p>
 <div class="code">[{a: "a", x: 1}, {a: "b", x: 2}, {c: "", x: 3}].L.maxBy(i => i.x)
@@ -801,13 +801,13 @@ arr.L.second = 9;
 				<h3 id="min">min</h3>
 				<ul>
 					<li><code>min()</code> → Number</li>
-					<li><code>min(selector)</code> → Number</li>
+					<li><code>min(valueSelector)</code> → Number</li>
 				</ul>
 				<p>
 					Computes the minimum value of the items in the array.
-					The optional selector function is called for each item of the array and returns the value to use for the minimum computation.
-					If the selector is omitted, the array must contain numbers only.
-					The selector must return numbers only.
+					The optional valueSelector function is called for each item of the array and returns the value to use for the minimum computation.
+					If the valueSelector is omitted, the array must contain numbers only.
+					The valueSelector must return numbers only.
 					If the array is empty, undefined is returned.
 				</p>
 <div class="code">[1, 2, 3, 4].L.min()
@@ -822,11 +822,11 @@ arr.L.second = 9;
 			<div class="member">
 				<h3 id="minBy">minBy</h3>
 				<ul>
-					<li><code>minBy(selector)</code> → Any</li>
+					<li><code>minBy(valueSelector)</code> → Any</li>
 				</ul>
 				<p>
-					Returns the item in the array with the minimum value returned by the selector.
-					The selector function is called for each item of the array and returns the value to use for the minimum test.
+					Returns the item in the array with the minimum value returned by the valueSelector.
+					The valueSelector function is called for each item of the array and returns the value to use for the minimum test.
 					If the array is empty, undefined is returned.
 				</p>
 <div class="code">[{a: "a", x: 1}, {a: "b", x: 2}, {c: "", x: 3}].L.minBy(i => i.x)
@@ -843,12 +843,12 @@ arr.L.second = 9;
 				<h3 id="sum">sum</h3>
 				<ul>
 					<li><code>sum()</code> → Number</li>
-					<li><code>sum(selector)</code> → Number</li>
+					<li><code>sum(valueSelector)</code> → Number</li>
 				</ul>
 				<p>
 					Computes the sum of the items in the array.
-					The optional selector function is called for each item of the array and returns the value to use for the sum computation.
-					If the selector is omitted, the array must contain numbers only.
+					The optional valueSelector function is called for each item of the array and returns the value to use for the sum computation.
+					If the valueSelector is omitted, the array must contain numbers only.
 					If the array is empty, undefined is returned.
 				</p>
 <div class="code">[1, 2, 3, 4].L.sum()
@@ -1522,7 +1522,7 @@ arr.L.groupBy(x => x.key, x => x.value)
 				<ul>
 					<li><code>innerJoin(other)</code> → ArrayList</li>
 					<li><code>innerJoin(other, constraint)</code> → ArrayList</li>
-					<li><code>innerJoin(other, constraint, selector)</code> → ArrayList</li>
+					<li><code>innerJoin(other, constraint, resultSelector)</code> → ArrayList</li>
 				</ul>
 				<p>
 					Correlates the elements of two arrays based on a join constraint.
@@ -1534,8 +1534,8 @@ arr.L.groupBy(x => x.key, x => x.value)
 				</p>
 				<p>
 					If no constraint function is specified, the result is a cross join, or cartesian product, of the length of this array multiplied by the length of the other array.
-					If no selector is specified, Object.assign() is used to combine the properties of both matching items, where equally named properties of the other array overwrite properties of this array.
-					To keep separate properties with the same name from both array items, a selector must be used to project the properties to different names.
+					If no resultSelector is specified, Object.assign() is used to combine the properties of both matching items, where equally named properties of the other array overwrite properties of this array.
+					To keep separate properties with the same name from both array items, a resultSelector must be used to project the properties to different names.
 				</p>
 <div class="code">let arr = [
 	{ id: 1, b: "1" },
@@ -1571,7 +1571,7 @@ arr.L.innerJoin(other,
 				<ul>
 					<li><code>leftJoin(other)</code> → ArrayList</li>
 					<li><code>leftJoin(other, constraint)</code> → ArrayList</li>
-					<li><code>leftJoin(other, constraint, selector)</code> → ArrayList</li>
+					<li><code>leftJoin(other, constraint, resultSelector)</code> → ArrayList</li>
 				</ul>
 				<p>
 					Correlates the elements of two arrays based on a join constraint.
@@ -1583,9 +1583,9 @@ arr.L.innerJoin(other,
 				</p>
 				<p>
 					If no constraint function is specified, the result is a cross join, or cartesian product, of the length of this array multiplied by the length of the other array.
-					If no selector is specified, Object.assign() is used to combine the properties of both matching items, where equally named properties of the other array overwrite properties of this array.
-					To keep separate properties with the same name from both array items, a selector must be used to project the properties to different names.
-					If there was no match in the other array, the second argument to the selector function is null.
+					If no resultSelector is specified, Object.assign() is used to combine the properties of both matching items, where equally named properties of the other array overwrite properties of this array.
+					To keep separate properties with the same name from both array items, a resultSelector must be used to project the properties to different names.
+					If there was no match in the other array, the second argument to the resultSelector function is null.
 				</p>
 <div class="code">let arr = [
 	{ id: 1, b: "1" },
@@ -1761,7 +1761,7 @@ arr.L.orderBy(x => x.name, -1, x => x.id)
 				<ul>
 					<li><code>outerJoin(other)</code> → ArrayList</li>
 					<li><code>outerJoin(other, constraint)</code> → ArrayList</li>
-					<li><code>outerJoin(other, constraint, selector)</code> → ArrayList</li>
+					<li><code>outerJoin(other, constraint, resultSelector)</code> → ArrayList</li>
 				</ul>
 				<p>
 					Correlates the elements of two arrays based on a join constraint.
@@ -1773,9 +1773,9 @@ arr.L.orderBy(x => x.name, -1, x => x.id)
 				</p>
 				<p>
 					If no constraint function is specified, the result is a cross join, or cartesian product, of the length of this array multiplied by the length of the other array.
-					If no selector is specified, Object.assign() is used to combine the properties of both matching items, where equally named properties of the other array overwrite properties of this array.
-					To keep separate properties with the same name from both array items, a selector must be used to project the properties to different names.
-					If there was no match in this or the other array, one of the arguments to the selector function is null.
+					If no resultSelector is specified, Object.assign() is used to combine the properties of both matching items, where equally named properties of the other array overwrite properties of this array.
+					To keep separate properties with the same name from both array items, a resultSelector must be used to project the properties to different names.
+					If there was no match in this or the other array, one of the arguments to the resultSelector function is null.
 				</p>
 <div class="code">let arr = [
 	{ id: 1, b: "1" },
@@ -1862,8 +1862,8 @@ arr.L.outerJoin(other,
 			<div class="member" data-aliases="map project">
 				<h3 id="select">select</h3>
 				<ul>
-					<li><code>select(selector)</code> → ArrayList</li>
-					<li><code>select(selector, thisArg)</code> → ArrayList</li>
+					<li><code>select(selectorFn)</code> → ArrayList</li>
+					<li><code>select(selectorFn, thisArg)</code> → ArrayList</li>
 				</ul>
 				<p>
 					Projects each item in the array into a new form by calling the selector function for each item.

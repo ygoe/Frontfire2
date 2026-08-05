@@ -200,7 +200,7 @@ elem$.F.style.color = "red";
 			<div class="member">
 				<h3 id="Frontfire">Frontfire, F</h3>
 				<ul>
-					<li><code>new Frontfire(selector)</code> → Frontfire</li>
+					<li><code>new Frontfire(cssSelector)</code> → Frontfire</li>
 					<li><code>new Frontfire(nodes)</code> → Frontfire</li>
 					<li><code>new Frontfire(html)</code> → Frontfire</li>
 					<li><code>Frontfire(…)</code> → Frontfire</li>
@@ -1527,7 +1527,7 @@ nodesF.style({
 			<div class="member" data-aliases="ancestors parents">
 				<h3 id="closest">closest</h3>
 				<ul>
-					<li><code>closest(selector)</code> → Frontfire</li>
+					<li><code>closest(cssSelector)</code> → Frontfire</li>
 					<li><code>closest(predicate)</code> → Frontfire</li>
 				</ul>
 				<p>
@@ -1561,7 +1561,7 @@ nodesF.style({
 			<div class="member" data-aliases="children find select where has">
 				<h3 id="having">having</h3>
 				<ul>
-					<li><code>having(selector)</code> → Frontfire</li>
+					<li><code>having(cssSelector)</code> → Frontfire</li>
 				</ul>
 				<p>
 					Reduces the selected Nodes to those that have a descendant that matches the CSS selector.
@@ -1574,7 +1574,7 @@ nodesF.style({
 			<div class="member" data-aliases="is">
 				<h3 id="matches">matches</h3>
 				<ul>
-					<li><code>matches(selector)</code> → Boolean</li>
+					<li><code>matches(cssSelector)</code> → Boolean</li>
 				</ul>
 				<p>
 					Determines whether all selected Nodes would be selected by the CSS selector, in other words, determines whether the element “is” the selector.
@@ -1603,7 +1603,7 @@ nodesF.style({
 			<div class="member" data-aliases="find select">
 				<h3 id="querySelector">querySelector</h3>
 				<ul>
-					<li><code>querySelector(selector)</code> → Frontfire</li>
+					<li><code>querySelector(cssSelector)</code> → Frontfire</li>
 				</ul>
 				<p>
 					Returns the first element within the selected Nodes that match the specified CSS selector.
@@ -1618,7 +1618,7 @@ nodesF.style({
 			<div class="member" data-aliases="find select">
 				<h3 id="querySelectorAll">querySelectorAll</h3>
 				<ul>
-					<li><code>querySelectorAll(selector)</code> → Frontfire</li>
+					<li><code>querySelectorAll(cssSelector)</code> → Frontfire</li>
 				</ul>
 				<p>
 					Returns a list of the elements within the selected Nodes that match the specified CSS selector.
@@ -1999,7 +1999,7 @@ nodesF.style({
 			<div class="member" data-aliases="delete chaining">
 				<h3 id="removeAll">removeAll</h3>
 				<ul>
-					<li><code>removeAll(selector)</code> → this</li>
+					<li><code>removeAll(cssSelector)</code> → this</li>
 					<li><code>removeAll(predicate)</code> → this</li>
 					<li><code>removeAll(predicate, thisArg)</code> → this</li>
 				</ul>
@@ -3149,7 +3149,7 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#all">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>all(selector)</code> → Boolean</li>
+					<li><code>all(cssSelector)</code> → Boolean</li>
 					<li><code>all(predicate)</code> → Boolean</li>
 					<li><code>all(predicate, thisArg)</code> → Boolean</li>
 				</ul>
@@ -3181,7 +3181,7 @@ F().myPlugin.defaults = {
 				</p>
 				<ul>
 					<li><code>any()</code> → Boolean</li>
-					<li><code>any(selector)</code> → Boolean</li>
+					<li><code>any(cssSelector)</code> → Boolean</li>
 					<li><code>any(predicate)</code> → Boolean</li>
 					<li><code>any(predicate, thisArg)</code> → Boolean</li>
 				</ul>
@@ -3213,12 +3213,12 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#average">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>average(selector)</code> → Number</li>
+					<li><code>average(valueSelector)</code> → Number</li>
 				</ul>
 				<p>
 					Computes an average value of the selected Nodes.
-					The selector function is called for each Node and returns the value to use for the average computation.
-					In this class, the selector must not be omitted.
+					The valueSelector function is called for each Node and returns the value to use for the average computation.
+					In this class, the valueSelector must not be omitted.
 					If the array is empty, undefined is returned.
 				</p>
 			</div>
@@ -3263,7 +3263,7 @@ F().myPlugin.defaults = {
 				</p>
 				<ul>
 					<li><code>count()</code> → Number</li>
-					<li><code>count(selector)</code> → Number</li>
+					<li><code>count(cssSelector)</code> → Number</li>
 					<li><code>count(predicate)</code> → Number</li>
 				</ul>
 				<p>
@@ -3297,7 +3297,7 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#find">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>find(selector)</code> → Node</li>
+					<li><code>find(cssSelector)</code> → Node</li>
 					<li><code>find(predicate)</code> → Node</li>
 					<li><code>find(predicate, thisArg)</code> → Node</li>
 				</ul>
@@ -3333,7 +3333,7 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#findIndex">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>findIndex(selector)</code> → Number</li>
+					<li><code>findIndex(cssSelector)</code> → Number</li>
 					<li><code>findIndex(predicate)</code> → Number</li>
 					<li><code>findIndex(predicate, thisArg)</code> → Number</li>
 				</ul>
@@ -3364,7 +3364,7 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#findLast">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>findLast(selector)</code> → Node</li>
+					<li><code>findLast(cssSelector)</code> → Node</li>
 					<li><code>findLast(predicate)</code> → Node</li>
 					<li><code>findLast(predicate, thisArg)</code> → Node</li>
 				</ul>
@@ -3400,7 +3400,7 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#findLastIndex">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>findLastIndex(selector)</code> → Number</li>
+					<li><code>findLastIndex(cssSelector)</code> → Number</li>
 					<li><code>findLastIndex(predicate)</code> → Number</li>
 					<li><code>findLastIndex(predicate, thisArg)</code> → Number</li>
 				</ul>
@@ -3502,12 +3502,12 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#max">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>max(selector)</code> → Number</li>
+					<li><code>max(valueSelector)</code> → Number</li>
 				</ul>
 				<p>
 					Computes the maximum value of the selected Nodes.
-					The selector function is called for each Node of the array and returns the value to use for the maximum computation.
-					In this class, the selector must not be omitted.
+					The valueSelector function is called for each Node of the array and returns the value to use for the maximum computation.
+					In this class, the valueSelector must not be omitted.
 					If the array is empty, undefined is returned.
 				</p>
 			</div>
@@ -3518,12 +3518,12 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#min">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>min(selector)</code> → Number</li>
+					<li><code>min(valueSelector)</code> → Number</li>
 				</ul>
 				<p>
 					Computes the minimum value of the selected Nodes.
-					The selector function is called for each Node of the array and returns the value to use for the minimum computation.
-					In this class, the selector must not be omitted.
+					The valueSelector function is called for each Node of the array and returns the value to use for the minimum computation.
+					In this class, the valueSelector must not be omitted.
 					If the array is empty, undefined is returned.
 				</p>
 			</div>
@@ -3534,12 +3534,12 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#sum">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>sum(selector)</code> → Number</li>
+					<li><code>sum(valueSelector)</code> → Number</li>
 				</ul>
 				<p>
 					Computes the sum of the selected Nodes.
-					The selector function is called for each Node and returns the value to use for the sum computation.
-					In this class, the selector must not be omitted.
+					The valueSelector function is called for each Node and returns the value to use for the sum computation.
+					In this class, the valueSelector must not be omitted.
 					If the array is empty, undefined is returned.
 				</p>
 			</div>
@@ -3564,8 +3564,8 @@ F().myPlugin.defaults = {
 					<li><code>add(array, single)</code> → this</li>
 					<li><code>add(html)</code> → this</li>
 					<li><code>add(html, single)</code> → this</li>
-					<li><code>add(selector)</code> → this</li>
-					<li><code>add(selector, single)</code> → this</li>
+					<li><code>add(cssSelector)</code> → this</li>
+					<li><code>add(cssSelector, single)</code> → this</li>
 				</ul>
 				<p>
 					Adds nodes to the end of the array or creates new nodes.
@@ -3626,7 +3626,7 @@ F().myPlugin.defaults = {
 					<li><code>insert(index, htmlCollection)</code> → this</li>
 					<li><code>insert(index, array)</code> → this</li>
 					<li><code>insert(index, html)</code> → this</li>
-					<li><code>insert(index, selector)</code> → this</li>
+					<li><code>insert(index, cssSelector)</code> → this</li>
 				</ul>
 				<p>
 					Inserts nodes into the array at the specified index.
@@ -4008,7 +4008,7 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#skipWhile">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>skipWhile(selector)</code> → Frontfire</li>
+					<li><code>skipWhile(cssSelector)</code> → Frontfire</li>
 					<li><code>skipWhile(predicate)</code> → Frontfire</li>
 				</ul>
 				<p>
@@ -4100,7 +4100,7 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#takeWhile">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>takeWhile(selector)</code> → Frontfire</li>
+					<li><code>takeWhile(cssSelector)</code> → Frontfire</li>
 					<li><code>takeWhile(predicate)</code> → Frontfire</li>
 				</ul>
 				<p>
@@ -4167,7 +4167,7 @@ F().myPlugin.defaults = {
 					Inherited from: <a href="arraylist.html#where">ArrayList</a>
 				</p>
 				<ul>
-					<li><code>where(selector)</code> → Frontfire</li>
+					<li><code>where(cssSelector)</code> → Frontfire</li>
 					<li><code>where(predicate)</code> → Frontfire</li>
 					<li><code>where(inCollection)</code> → Frontfire</li>
 				</ul>
@@ -4569,7 +4569,7 @@ F.clamp(-5, 0, 10)
 			<div class="member" data-aliases="delegate">
 				<h3 id="findEventTarget">findEventTarget</h3>
 				<ul>
-					<li><code>Frontfire.findEventTarget(event, selector)</code> → Node</li>
+					<li><code>Frontfire.findEventTarget(event, cssSelector)</code> → Node</li>
 					<li><code>Frontfire.findEventTarget(event, node)</code> → Node</li>
 				</ul>
 				<p>
