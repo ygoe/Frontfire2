@@ -535,8 +535,10 @@ const convertColumns = str => str.split(/ +/).map(convertColumnValue).join(" ");
 // Converts the form row column width definition from XAML style to CSS.
 function formRowColumnWidths() {
 	return this.forEach(row => {
-		if (row.dataset.columnWidths)
+		if (row.dataset.columnWidths) {
 			row.style.gridTemplateColumns = convertColumns(row.dataset.columnWidths);
+			delete row.dataset.columnWidths;
+		}
 	});
 }
 
