@@ -799,6 +799,23 @@
 			</div>
 
 			<div class="member">
+				<h3 id="form-column-group">form-column-group</h3>
+				<p>
+					<span class="elements">Elements:</span> block (within <code>&lt;* class="form-row"&gt;</code>)
+					<span class="source">(from <a href="frontfire-ui-form.html#responsive-column-groups">Form</a>)</span>
+				</p>
+				<p>
+					Groups some of the columns of a form row so that they stay together when the row becomes too narrow.
+					While the row is wide enough, the group generates no box and its columns are laid out by the row as if the group element was not there.
+					A group may declare its own column widths and accepts the same <code class="css-class">require-*</code> classes as the row, applied to the fields within the group.
+					See the plugin page for examples.
+				</p>
+				<p class="see-also">
+					See also: <a href="#form-row">form-row</a>, <a href="#indent">indent</a>, <a href="frontfire-ui-variables.html#form-column-indent">--form-column-indent</a>
+				</p>
+			</div>
+
+			<div class="member">
 				<h3 id="form-row">form-row</h3>
 				<p>
 					<span class="elements">Elements:</span> block
@@ -810,7 +827,7 @@
 					See the plugin page for examples.
 				</p>
 				<p class="see-also">
-					See also: <a href="#form-single-row">form-single-row</a>, <a href="#no-validation">no-validation</a>
+					See also: <a href="#form-single-row">form-single-row</a>, <a href="#no-validation">no-validation</a>, <a href="#form-column-group">form-column-group</a>
 				</p>
 			</div>
 
@@ -1145,6 +1162,20 @@
 				</p>
 				<p class="see-also">
 					See also: <a href="#accordion">accordion</a>
+				</p>
+				<hr>
+				<p>
+					<span class="elements">Elements:</span> <code>&lt;* class="form-column-group"&gt;</code>
+					<span class="source">(from <a href="frontfire-ui-form.html#responsive-column-groups">Form</a>)</span>
+				</p>
+				<p>
+					Indents the column group when it is placed on a line of its own, to line it up with a column of the first group.
+					The indent width is taken from the <a href="frontfire-ui-variables.html#form-column-indent"><code>--form-column-indent</code></a> CSS variable.
+					This is mostly useful for data grid layouts where a record normally occupies a single line, to keep its lines together when it has to wrap.
+					It is normally not needed for regular forms.
+				</p>
+				<p class="see-also">
+					See also: <a href="#form-column-group">form-column-group</a>
 				</p>
 			</div>
 
@@ -2229,14 +2260,15 @@
 				</p>
 				<hr>
 				<p>
-					<span class="elements">Elements:</span> <code>&lt;* class="form-row"&gt;</code>
+					<span class="elements">Elements:</span> <code>&lt;* class="form-row"&gt;</code>, <code>&lt;* class="form-column-group"&gt;</code>
 					<span class="source">(from <a href="frontfire-ui-form.html#responsive-layout">Form</a>)</span>
 				</p>
 				<p>
 					Places all fields of the form row on a separate line, i.e. below each other, when the screen size is below the width of a desktop or laptop monitor.
+					If the row has column groups, its groups are placed on separate lines instead, and the class can be used on a group to place the fields within that group on separate lines.
 				</p>
 				<p class="see-also">
-					See also: <a href="#form-row">form-row</a>
+					See also: <a href="#form-row">form-row</a>, <a href="#form-column-group">form-column-group</a>
 				</p>
 				<hr>
 				<p>
@@ -2275,14 +2307,15 @@
 				</p>
 				<hr>
 				<p>
-					<span class="elements">Elements:</span> <code>&lt;* class="form-row"&gt;</code>
+					<span class="elements">Elements:</span> <code>&lt;* class="form-row"&gt;</code>, <code>&lt;* class="form-column-group"&gt;</code>
 					<span class="source">(from <a href="frontfire-ui-form.html#responsive-layout">Form</a>)</span>
 				</p>
 				<p>
 					Places all fields of the form row on a separate line, i.e. below each other, when the screen size is below the width of a small tablet.
+					If the row has column groups, its groups are placed on separate lines instead, and the class can be used on a group to place the fields within that group on separate lines.
 				</p>
 				<p class="see-also">
-					See also: <a href="#form-row">form-row</a>
+					See also: <a href="#form-row">form-row</a>, <a href="#form-column-group">form-column-group</a>
 				</p>
 				<hr>
 				<p>
@@ -2321,14 +2354,15 @@
 				</p>
 				<hr>
 				<p>
-					<span class="elements">Elements:</span> <code>&lt;* class="form-row"&gt;</code>
+					<span class="elements">Elements:</span> <code>&lt;* class="form-row"&gt;</code>, <code>&lt;* class="form-column-group"&gt;</code>
 					<span class="source">(from <a href="frontfire-ui-form.html#responsive-layout">Form</a>)</span>
 				</p>
 				<p>
 					Places all fields of the form row on a separate line, i.e. below each other, when the screen size is below the width of a regular tablet.
+					If the row has column groups, its groups are placed on separate lines instead, and the class can be used on a group to place the fields within that group on separate lines.
 				</p>
 				<p class="see-also">
-					See also: <a href="#form-row">form-row</a>
+					See also: <a href="#form-row">form-row</a>, <a href="#form-column-group">form-column-group</a>
 				</p>
 				<hr>
 				<p>
@@ -2367,14 +2401,15 @@
 				</p>
 				<hr>
 				<p>
-					<span class="elements">Elements:</span> <code>&lt;* class="form-row"&gt;</code>
+					<span class="elements">Elements:</span> <code>&lt;* class="form-row"&gt;</code>, <code>&lt;* class="form-column-group"&gt;</code>
 					<span class="source">(from <a href="frontfire-ui-form.html#responsive-layout">Form</a>)</span>
 				</p>
 				<p>
 					Places all fields of the form row on a separate line, i.e. below each other, when the screen size is below the width of a wide desktop monitor.
+					If the row has column groups, its groups are placed on separate lines instead, and the class can be used on a group to place the fields within that group on separate lines.
 				</p>
 				<p class="see-also">
-					See also: <a href="#form-row">form-row</a>
+					See also: <a href="#form-row">form-row</a>, <a href="#form-column-group">form-column-group</a>
 				</p>
 				<hr>
 				<p>

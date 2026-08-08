@@ -72,32 +72,67 @@
 	}
 }
 
+// A form row can divide its columns into groups. While the row is wide enough, a group generates no
+// box at all, so the row grid sees the cells directly and lays them out as if the groups were not
+// there. Only when the row is too narrow does each group become a line of its own, with the columns
+// declared on the group. The grid properties below are inert until that happens.
+.form-column-group
+{
+	display: contents;
+	grid-auto-columns: 1fr;
+	justify-content: space-between;
+	grid-template-rows: max-content max-content max-content;
+	grid-gap: 1px 1em;
+	grid-auto-flow: column;
+}
+.form-column-group.indent   // to align a wrapped group with a column of the first group
+{
+	margin-left: var(--form-column-indent, 2em);
+}
+.form-row.no-validation > .form-column-group
+{
+	grid-template-rows: max-content max-content;
+}
+
 // Responsive single-column fallbacks
 @mixin too-narrow
 {
 	grid-template-columns: 100% !important;
 	grid-auto-flow: row;
 
-	> .label:not(:first-child)
+	> :is(.label, .form-column-group):not(:first-child)
 	{
 		margin-top: 1em;
 	}
 }
+// The children of a too narrow row are its column groups, if it has any, so they need a box to
+// occupy their own line. Their own require class decides how they lay out their fields in turn.
+@mixin show-column-groups
+{
+	> .form-column-group
+	{
+		display: grid;
+	}
+}
 @media (max-width: variables.$viewportWidthPhone)
 {
-	.form-row.require-minitab { @include too-narrow; }
+	.form-row.require-minitab { @include too-narrow; @include show-column-groups; }
+	.form-column-group.require-minitab { @include too-narrow; }
 }
 @media (max-width: variables.$viewportWidthMinitab)
 {
-	.form-row.require-tablet { @include too-narrow; }
+	.form-row.require-tablet { @include too-narrow; @include show-column-groups; }
+	.form-column-group.require-tablet { @include too-narrow; }
 }
 @media (max-width: variables.$viewportWidthTablet)
 {
-	.form-row.require-desktop { @include too-narrow; }
+	.form-row.require-desktop { @include too-narrow; @include show-column-groups; }
+	.form-column-group.require-desktop { @include too-narrow; }
 }
 @media (max-width: variables.$viewportWidthDesktop)
 {
-	.form-row.require-wide { @include too-narrow; }
+	.form-row.require-wide { @include too-narrow; @include show-column-groups; }
+	.form-column-group.require-wide { @include too-narrow; }
 }
 
 

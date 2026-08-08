@@ -948,6 +948,14 @@
 		}
 	});
 
+	// Determines whether the element is a level of the Frontfire UI form layout that directly
+	// contains the label and field cells. A form row hands that role over to its column groups if it
+	// has any.
+	function isFormCellContainer(element) {
+		return element.classList.contains("form-row") ||
+			element.classList.contains("form-column-group");
+	}
+
 	// Defines an element state property that also triggers an event if the state was changed.
 	function defineElementStateProperty(name) {
 		object_defineProperty(Frontfire_prototype, name, {
@@ -995,10 +1003,10 @@
 					if (name === "disabled") {
 						if (node.matches("input, select, textarea") &&
 							!node.matches("input[type=button], input[type=submit]")) {
-							// Stop if this node is a .form-row .label (Frontfire UI form layout)
+							// Stop if this node is a form layout .label (Frontfire UI form layout)
 							if (node.classList.contains("label") &&
 								node.parentElement &&
-								node.parentElement.classList.contains("form-row"))
+								isFormCellContainer(node.parentElement))
 								return;
 
 							// Also apply this state on parent or referenced label elements
@@ -1012,9 +1020,9 @@
 									new Frontfire(label).disabled = state;
 							}
 
-							// Find previous .label sibling up on the .form-row level (Frontfire UI form layout)
+							// Find previous .label sibling up on the cell container level (Frontfire UI form layout)
 							let refNode = node;
-							while (refNode.parentElement && !refNode.parentElement.classList.contains("form-row"))
+							while (refNode.parentElement && !isFormCellContainer(refNode.parentElement))
 								refNode = refNode.parentElement;
 							let label = refNode.previousElementSibling;
 							if (label && label.classList.contains("label"))

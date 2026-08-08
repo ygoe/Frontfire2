@@ -532,7 +532,7 @@ const convertColumnValue = str => str
 
 const convertColumns = str => str.split(/ +/).map(convertColumnValue).join(" ");
 
-// Converts the form row column width definition from XAML style to CSS.
+// Converts the column width definition of a form row or column group from XAML style to CSS.
 function formRowColumnWidths() {
 	return this.forEach(row => {
 		if (row.dataset.columnWidths) {
@@ -544,6 +544,7 @@ function formRowColumnWidths() {
 
 F.registerPlugin("formRowColumnWidths", formRowColumnWidths, {
 	selectors: [
+		".form-column-group[data-column-widths]",
 		".form-row[data-column-widths]",
 		".form-single-row[data-column-widths]"
 	]

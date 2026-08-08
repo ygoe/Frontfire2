@@ -246,6 +246,76 @@
 			This also applies to all following examples.
 		</p>
 
+		<h3 id="responsive-column-groups">Column groups</h3>
+		<p>
+			Going from a wide form row straight to a single-field layout can be a big step.
+			As a middle ground, the columns of a form row can be divided into groups with the <code class="css-class">form-column-group</code> class.
+			While the row is wide enough, a group has no effect at all: it generates no box, and its columns are laid out by the row exactly as if the group element was not there.
+			Only when the row becomes too narrow is each group placed on a line of its own, keeping its own columns next to each other.
+		</p>
+		<p>
+			A group declares its own <a href="#form-row-column-widths">column widths</a>.
+			With the additional <code class="css-class">indent</code> class, a group is indented to line it up with a column of the first group.
+			The indent width is taken from the <a href="frontfire-ui-variables.html#form-column-indent"><code>--form-column-indent</code></a> CSS variable and defaults to 2em.
+		</p>
+		<p>
+			The indent is mostly useful for a data grid: several rows that share the same field layout and normally hold one record on a single line.
+			When such a record has to wrap into multiple lines, the indent keeps the lines that belong to it together visually.
+			For a regular form that only distributes its fields over several rows and uses the columns for a finer responsive layout, it is normally not needed.
+		</p>
+		<p>
+			A group accepts the same <code class="css-class">require-*</code> classes as the row itself, with the same meaning one level down.
+			The row’s class decides when its groups are placed below each other, the group’s class decides when the fields within that group are.
+			Together they allow a layout with three stages:
+		</p>
+		<table class="no-border no-vgrid no-outer-padding">
+			<tr>
+				<th>Screen width</th>
+				<th>Layout</th>
+			</tr>
+			<tr>
+				<td>Wide enough for the row</td>
+				<td>All fields in a single line</td>
+			</tr>
+			<tr>
+				<td>Too narrow for the row</td>
+				<td>Each group on a line of its own, the fields within a group next to each other</td>
+			</tr>
+			<tr>
+				<td>Too narrow for the groups</td>
+				<td>Each field on a line of its own</td>
+			</tr>
+		</table>
+		<p>
+			A group only exists as a box once its row has become too narrow.
+			Requiring more width for a group than for its row is therefore contradictory and has no effect.
+		</p>
+		<div class="example no-frontfire" data-source-highlight='(?<="| )(form-column-group|require-minitab|require-tablet)'>
+			<div class="form-row require-tablet" data-column-widths="* * * *">
+				<div class="form-column-group" data-column-widths="* *">
+					<div class="label">First name</div>
+					<input type="text">
+					<div></div>
+
+					<div class="label">Last name</div>
+					<input type="text">
+					<div></div>
+				</div>
+				<div class="form-column-group require-minitab" data-column-widths="* *">
+					<div class="label">Street</div>
+					<input type="text">
+					<div></div>
+
+					<div class="label">City</div>
+					<input type="text">
+					<div></div>
+				</div>
+			</div>
+		</div>
+		<p class="history">
+			Added in v2.1.0
+		</p>
+
 		<h2 id="custom-layout">Custom layout</h2>
 		<h3 id="custom-layout-widths">Individual widths</h3>
 		<p>
