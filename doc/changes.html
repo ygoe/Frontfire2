@@ -86,11 +86,14 @@
 			<li><a href="frontfire-ui-slider.html#ticks-labels">Slider tick labels</a> of horizontal sliders are now centred at their tick and only shifted as far as necessary to keep the text inside the slider, instead of aligning the first and last label with the slider ends</li>
 			<li><a href="frontfire-core.html#where"><code>Frontfire.where</code></a> called the predicate function with only one argument and ignored <code>thisArg</code>, unlike documented</li>
 			<li><a href="frontfire-core.html#frontfire"><code>Frontfire.frontfire</code></a> and <a href="frontfire-core.html#autostart"><code>Frontfire.autostart</code></a> raised an error when the selected nodes contain the document, the window or a text node; such nodes are now handled or skipped</li>
+			<li>Pressing the Escape key in an open dropdown of a <a href="frontfire-ui-timepicker.html">TimePicker</a>, <a href="frontfire-ui-selectable.html#select-element">Selectable dropdown</a> or <a href="frontfire-ui-menu.html">Menu</a> submenu also closed a surrounding <a href="frontfire-ui-modal.html">modal</a></li>
+			<li><a href="frontfire-core.html#forwardUIEvents"><code>Frontfire.forwardUIEvents</code></a>: Bubbling event handlers on common ancestors of the source and target elements received each event twice; this affected the replacement elements of TimePicker, Selectable dropdown, toggle button and toggle switch</li>
 		</ul>
 		<h3 class="no-toc">Breaking changes</h3>
 		<ul>
 			<li><a href="frontfire-ui-modal.html">Modal</a> plugin: Buttons are no longer centred by default. To horizontally centre the buttons, add the <code class="css-class">center</code> CSS class to the <code data-lang="html">&lt;div class="buttons"&gt;</code> element.</li>
 			<li>The <a href="frontfire-ui-darktheme.html#darkthemechange"><code>darkthemechange</code></a> event is now triggered by Frontfire itself and means that the theme colours have settled. Pages that trigger it themselves must stop doing so, or it arrives twice. The immediate notification, sent as soon as the CSS class is set, is now <a href="frontfire-ui-darktheme.html#darkthemechanging"><code>darkthemechanging</code></a>.</li>
+			<li>Events forwarded with <a href="frontfire-core.html#forwardUIEvents"><code>Frontfire.forwardUIEvents</code></a>, except <code>input</code>, no longer bubble beyond the original element. Event handlers on ancestors that check whether the event target is the original element must check for the replacement element instead.</li>
 		</ul>
 		<h3 class="no-toc">Changes</h3>
 		<ul>

@@ -2451,6 +2451,12 @@ element.F.afterTransition("background-color", () => {
 					The forwarded events are cancelled on the target element to avoid double-invocation of events like “click”.
 				</p>
 				<p>
+					Event handlers on common ancestors of both elements receive each event only once in the bubbling phase.
+					The <code>input</code> event bubbles from the target element because the original element carries the value.
+					All other events bubble from the source element, where cancelling them with <code>preventDefault()</code> still has an effect, and stopping their propagation also keeps them from the ancestors of the target element.
+					Event handlers in the capturing phase still receive both events.
+				</p>
+				<p>
 					The forwarded event types are:
 				</p>
 				<ul>

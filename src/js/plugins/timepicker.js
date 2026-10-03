@@ -692,8 +692,13 @@ function timePicker(options) {
 					isKeyboardMode = false;
 					break;
 				case "Escape":
-					event.preventDefault();
-					dropdown.F.dropdown.close();
+					// Only consume the key if there's something to close, otherwise let it reach a
+					// surrounding modal
+					if (newInput.classList.contains("open")) {
+						event.preventDefault();
+						event.stopPropagation();
+						dropdown.F.dropdown.close();
+					}
 					break;
 				case " ":
 					event.preventDefault();

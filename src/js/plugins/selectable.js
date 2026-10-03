@@ -187,9 +187,14 @@ function selectable(options) {
 							}
 							break;
 						case "Escape":
-							event.preventDefault();
 							clearSearchText();
-							newSelect.F.dropdown.close();
+							// Only consume the key if there's something to close, otherwise let it
+							// reach a surrounding modal
+							if (button.classList.contains("open")) {
+								event.preventDefault();
+								event.stopPropagation();
+								newSelect.F.dropdown.close();
+							}
 							break;
 						default:
 							handleKeyDown(event);

@@ -135,6 +135,8 @@ function menu() {
 						subitemA.F.on("keydown", event => {
 							if (event.key === "Escape") {
 								event.preventDefault();
+								// Don't close a surrounding modal at the same time
+								event.stopPropagation();
 								submenu.F.dropdown.close();
 								itemA.focus();
 							}
