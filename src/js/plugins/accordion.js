@@ -71,7 +71,7 @@ function accordion(options) {
 				});
 			};
 
-			if (hashMatchItem && item == hashMatchItem) {
+			if (hashMatchItem && item === hashMatchItem) {
 				// We have a hash match, only expand that item
 				expandNow();
 			}

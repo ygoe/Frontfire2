@@ -274,9 +274,9 @@ function carousel(options) {
 						let z1, z2, z2Opacity;
 						items.forEach((obj, index) => {
 							let style = obj.F.computedStyle;
-							if (style.zIndex == 1)
+							if (+style.zIndex === 1)
 								z1 = index;
-							if (style.zIndex == 2) {
+							if (+style.zIndex === 2) {
 								z2 = index;
 								z2Opacity = parseFloat(style.opacity);
 							}
@@ -373,9 +373,9 @@ function carousel(options) {
 						let z1, z2, z2Opacity;
 						items.forEach((obj, index) => {
 							let style = obj.F.computedStyle;
-							if (style.zIndex == 1)
+							if (+style.zIndex === 1)
 								z1 = index;
-							if (style.zIndex == 2) {
+							if (+style.zIndex === 2) {
 								z2 = index;
 								z2Opacity = parseFloat(style.opacity);
 							}
@@ -402,7 +402,7 @@ function carousel(options) {
 							let currentVisible;
 							items.forEach((obj, index) => {
 								let style = obj.F.computedStyle;
-								if (style.zIndex == 1)
+								if (+style.zIndex === 1)
 									currentVisible = index;
 							});
 							removeTransition();

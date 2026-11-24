@@ -51,7 +51,7 @@ const dist2 = (v, w) => (v.left - w.left) ** 2 + (v.top - w.top) ** 2;
 
 const distToSegmentSquared = (p, v, w) => {
 	let l2 = dist2(v, w);
-	if (l2 == 0) return dist2(p, v);
+	if (l2 === 0) return dist2(p, v);
 	let t = ((p.left - v.left) * (w.left - v.left) + (p.top - v.top) * (w.top - v.top)) / l2;
 	if (t < 0) return dist2(p, v);
 	if (t > 1) return dist2(p, w);

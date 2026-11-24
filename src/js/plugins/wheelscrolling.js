@@ -48,7 +48,7 @@ function wheelScrolling(options) {
 				newScroll = 0;
 			if (newScroll > element.scrollHeight - element.clientHeight)
 				newScroll = element.scrollHeight - element.clientHeight;
-			if (newScroll != scrollTarget) {
+			if (newScroll !== scrollTarget) {
 				scrollTarget = newScroll;
 				scrollAnimation && scrollAnimation.cancel();
 				scrollAnimation = animate(element.scrollTop, scrollTarget, v => element.scrollTop = v, duration);

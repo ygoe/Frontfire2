@@ -1572,7 +1572,7 @@ function MonthView(container, boxSize, opt, translate, partName, partDataAccesso
 			weeks.F.children.classList.remove("selected");
 			if (F.isSet(partData.w)) {
 				weeks.F.children.forEach(week => {
-					if (week.dataset.week == partData.w)
+					if (+week.dataset.week === partData.w)
 						week.classList.add("selected");
 				});
 			}

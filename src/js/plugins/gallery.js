@@ -144,7 +144,7 @@ function gallery(options) {
 		// If the <img> element is a direct child of the gallery, elem and img are the same.
 		// Otherwise, elem is the direct child and img is the <img> element therein.
 		let appendImage = (elem, img, isLast) => {
-			if (elem.dataset.gallerySize == "large") {
+			if (elem.dataset.gallerySize === "large") {
 				if (isLast) {
 					createRow(false);
 					for (let i = 0; i < largeImages.length; i++) {

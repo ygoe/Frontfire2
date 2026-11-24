@@ -3587,7 +3587,7 @@
 	Frontfire.isChrome = () => typeof window.chrome === "object";
 
 	// Determines whether the browser is Edge (derived from Chromium).
-	Frontfire.isEdge = () => Frontfire.isChrome() && (navigator.userAgent.indexOf("Edg") != -1);
+	Frontfire.isEdge = () => Frontfire.isChrome() && (navigator.userAgent.indexOf("Edg") !== -1);
 
 	// Determines whether the browser is classic Edge.
 	Frontfire.isEdgeClassic = () => !!window.StyleMedia;
