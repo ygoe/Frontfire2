@@ -57,11 +57,11 @@
 				value = "#" + value.trim();
 
 			// Let the browser do the work
-			const div = document.createElement("div");
+			let div = document.createElement("div");
 			div.style.display = "none";
 			document.body.appendChild(div);   // required for getComputedStyle
 			div.style.color = value;
-			const color = getComputedStyle(div).color;
+			let color = getComputedStyle(div).color;
 			div.remove();
 			// CSS Level 1 syntax: rgb[a](r, g, b, a)
 			let match = color.match(/rgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)\s*(?:,\s*([0-9.]+)\s*)?\)/);
@@ -79,7 +79,7 @@
 
 			// Browser wasn't in the mood (probably Chrome with a named color), try harder
 			if (!canvasContext) {
-				const canvas = document.createElement("canvas");
+				let canvas = document.createElement("canvas");
 				canvas.setAttribute("width", "1");
 				canvas.setAttribute("height", "1");
 				canvasContext = canvas.getContext("2d");
@@ -101,7 +101,7 @@
 			this.r = (value >> 16) & 0xff;
 			this.g = (value >> 8) & 0xff;
 			this.b = value & 0xff;
-			const a = (value >> 24) & 0xff;
+			let a = (value >> 24) & 0xff;
 			this.a = a !== 0 ? round(a / 255, 3) : 1;
 			return;
 		}
@@ -200,7 +200,7 @@
 
 	// Converts a color object into an array with [r, g, b, a].
 	Color_prototype.toArray = function () {
-		const arr = [this.r, this.g, this.b];
+		let arr = [this.r, this.g, this.b];
 		if (this.a !== undefined && this.a !== 1)
 			arr.push[this.a * 255];
 		return arr;
@@ -212,11 +212,11 @@
 		this.g = clamp255(this.g);
 		this.b = clamp255(this.b);
 
-		const r = this.r / 255;
-		const g = this.g / 255;
-		const b = this.b / 255;
-		const min = Math.min(r, g, b);
-		const max = Math.max(r, g, b);
+		let r = this.r / 255;
+		let g = this.g / 255;
+		let b = this.b / 255;
+		let min = Math.min(r, g, b);
+		let max = Math.max(r, g, b);
 
 		if (max === min)
 			this.h = 0;
@@ -247,12 +247,12 @@
 		this.s = clamp1(this.s);
 		this.l = clamp1(this.l);
 
-		const q = this.l < 0.5 ?
+		let q = this.l < 0.5 ?
 			this.l * (1 + this.s) :
 			this.l + this.s - this.l * this.s;
-		const p = 2 * this.l - q;
-		const h = this.h / 360;   // Normalise hue to 0..1
-		const t = { r: h + 1 / 3, g: h, b: h - 1 / 3 };
+		let p = 2 * this.l - q;
+		let h = this.h / 360;   // Normalise hue to 0..1
+		let t = { r: h + 1 / 3, g: h, b: h - 1 / 3 };
 
 		var that = this;
 		["r", "g", "b"].forEach(function (c) {
@@ -275,8 +275,8 @@
 	// Returns a blended color with the specified ratio from 0 (no change) to 1 (only other color).
 	// All R/G/B/A values are blended separately.
 	Color_prototype.blendWith = function (other, ratio, includeAlpha) {
-		const isHSL = this.h !== undefined || other.h !== undefined;
-		const color = new Color(this);
+		let isHSL = this.h !== undefined || other.h !== undefined;
+		let color = new Color(this);
 		other = new Color(other);
 		ratio = clamp1(ratio);
 		["r", "g", "b"].forEach(c => {
@@ -292,7 +292,7 @@
 	// Returns a blended color with the specified ratio from 0 (no change) to 1 (only other color).
 	// The H value is blended on the short or long path around the circle, S/L/A values are blended normally.
 	Color_prototype.blendWithHSL = Color_prototype.blendByHueWith = function (other, ratio, includeAlpha, largeArc) {
-		const color = new Color(this);
+		let color = new Color(this);
 		if (!(other instanceof Color))
 			other = new Color(other);
 		if (color.h === undefined)
@@ -323,7 +323,7 @@
 			}
 			else {
 				// Counter-clockwise with overflow
-				const h = other.h - 360;
+				let h = other.h - 360;
 				color.h = round(color.h + (h - color.h) * ratio, 3);
 				if (color.h < 0)
 					color.h += 360;
@@ -337,7 +337,7 @@
 			}
 			else {
 				// Clockwise with overflow
-				const h = color.h - 360;
+				let h = color.h - 360;
 				color.h = round(h + (other.h - h) * ratio, 3);
 				if (color.h < 0)
 					color.h += 360;
@@ -397,7 +397,7 @@
 	// Returns the grayscale color by perceived brightness.
 	Color_prototype.gray = Color_prototype.grey = function () {
 		return processColor(this, false, function () {
-			const value = round(clamp255(this.r) * 0.3 + clamp255(this.g) * 0.59 + clamp255(this.b) * 0.11);
+			let value = round(clamp255(this.r) * 0.3 + clamp255(this.g) * 0.59 + clamp255(this.b) * 0.11);
 			this.r = value;
 			this.g = value;
 			this.b = value;
@@ -412,7 +412,7 @@
 	// Returns white or black as suitable for the text color over the background color.
 	Color_prototype.text = function () {
 		return processColor(this, false, function () {
-			const value = this.isDark() ? 255 : 0;
+			let value = this.isDark() ? 255 : 0;
 			this.r = value;
 			this.g = value;
 			this.b = value;
@@ -467,7 +467,7 @@
 
 	// Returns a simple description of the color.
 	Color_prototype.description = function (language) {
-		const color = new Color(this);
+		let color = new Color(this);
 		if (color.h === undefined)
 			color.updateHSL();
 		if (color.h === undefined || isNaN(color.h))
@@ -475,19 +475,19 @@
 		language = language || document.documentElement.lang;
 		if (!(language in colorNames))
 			language = "en";
-		const names = colorNames[language];
+		let names = colorNames[language];
 		if (color.a < 0.02)
 			return names.transparent;
 		// Normalise values for development with a color tool
-		const h = color.h / 360 * 255;
-		const s = color.s * 255;
-		const l = color.l * 255;
+		let h = color.h / 360 * 255;
+		let s = color.s * 255;
+		let l = color.l * 255;
 		if (l < 30)
 			return names.black;
 		if (l > 240)
 			return names.white;
 
-		const colorName =
+		let colorName =
 			h < 15 ? names.red :
 			h < 33 ? names.orange :
 			h < 49 ? names.yellow :
@@ -498,7 +498,7 @@
 			h < 238 ? names.pink :
 			names.red;
 		// Determines the saturation up to which the colour is grey (depending on the lightness)
-		const graySaturation = l => {
+		let graySaturation = l => {
 			if (l < 128)
 				return 90 + (30 - 90) * (l - 30) / (128 - 30);
 			else
@@ -565,7 +565,7 @@
 	// Returns the value rounded to the specified number of decimals.
 	function round(value, decimals) {
 		if (decimals === undefined) decimals = 0;
-		const precision = Math.pow(10, decimals);
+		let precision = Math.pow(10, decimals);
 		return Math.round(value * precision) / precision;
 	}
 

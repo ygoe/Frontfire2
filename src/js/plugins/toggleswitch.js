@@ -84,11 +84,11 @@ function toggleSwitch(options) {
 			}
 		});
 
-		const background = document.createElement("div");
+		let background = document.createElement("div");
 		background.classList.add("background");
 		container.appendChild(background);
 
-		const thumb = document.createElement("div");
+		let thumb = document.createElement("div");
 		thumb.classList.add("thumb");
 		container.appendChild(thumb);
 
@@ -99,7 +99,7 @@ function toggleSwitch(options) {
 		function onClick() {
 			if (container.F.disabled) return;
 			container.classList.remove("indeterminate");
-			const newState = container.classList.toggle("active");
+			let newState = container.classList.toggle("active");
 			opt.state = newState;
 			container.F.trigger("change", { bubbles: true });
 		}

@@ -99,7 +99,7 @@
 		"takeWhile"
 	].forEach(name => {
 		// Resolves to the conversion above, or through the prototype chain to ArrayList
-		const baseFn = Frontfire_prototype[name];
+		let baseFn = Frontfire_prototype[name];
 		Frontfire_prototype[name] = function (condition, thisArg) {
 			if (isString(condition))
 				condition = selectorPredicate(condition);
@@ -470,7 +470,7 @@
 	// this could be of use (except datasetJSON).
 	object_defineProperty(Frontfire_prototype, "dataset", {
 		get: function () {
-			const self = this;
+			let self = this;
 
 			// Sets a data item on the selected Nodes.
 			//
@@ -479,7 +479,7 @@
 			//   (Object) An object with keys and values to apply to the dataset. The value parameter is ignored.
 			// value: (String) The dataset value. If null, the dataset entry is deleted.
 			//   If not specified, the current value is returned (getter).
-			const datasetFn = function (key, value) {
+			let datasetFn = function (key, value) {
 				if (isString(key)) {
 					key = camelCase(key);
 					if (arguments.length >= 2) {
@@ -552,7 +552,7 @@
 	// this could be of use (except dataset and style).
 	object_defineProperty(Frontfire_prototype, "datasetJSON", {
 		get: function () {
-			const self = this;
+			let self = this;
 
 			// Sets a data item on the selected Nodes.
 			//
@@ -562,7 +562,7 @@
 			// value: The dataset value. This value is JSON-serialised before saving.
 			//   If null, the dataset entry is deleted.
 			//   If not specified, the current value is returned (getter).
-			const datasetFn = function (key, value) {
+			let datasetFn = function (key, value) {
 				if (isString(key)) {
 					key = camelCase(key);
 					if (arguments.length >= 2) {
@@ -648,7 +648,7 @@
 	// See also: HTMLElement.style, jQuery.css()
 	object_defineProperty(Frontfire_prototype, "style", {
 		get: function () {
-			const self = this;
+			let self = this;
 
 			// Sets a style on the selected Nodes.
 			//
@@ -656,7 +656,7 @@
 			//   (String) The style name.
 			//   (Object) An object with keys and values to apply to the style. The value parameter is ignored.
 			// value: (String) The style value. If not specified, the current value is returned (getter).
-			const styleFn = function (name, value) {
+			let styleFn = function (name, value) {
 				if (isString(name)) {
 					name = camelCase(name);
 					if (arguments.length >= 2) {
@@ -717,7 +717,7 @@
 	// See also: Element.classList
 	object_defineProperty(Frontfire_prototype, "classList", {
 		get: function () {
-			const self = this;
+			let self = this;
 
 			// Returns a Set of the class names of the selected Nodes.
 			let getClassNames = () => {
@@ -1459,7 +1459,7 @@
 		}
 		else if (node instanceof Array) {
 			// Other array: copy only the nodes
-			const nodes = node.filter(n => n instanceof Node || n instanceof Window);
+			let nodes = node.filter(n => n instanceof Node || n instanceof Window);
 			if (nodes.length > 0) {
 				if (single)
 					this.array.push(node[0]);
@@ -1469,7 +1469,7 @@
 		}
 		else if (node instanceof ArrayList) {
 			// Other array: copy only the nodes
-			const nodes = node.where(n => n instanceof Node || n instanceof Window).array;
+			let nodes = node.where(n => n instanceof Node || n instanceof Window).array;
 			if (nodes.length > 0) {
 				if (single)
 					this.array.push(node.get(0));
@@ -1512,13 +1512,13 @@
 		}
 		else if (node instanceof Array) {
 			// Other array: copy only the nodes
-			const nodes = node.filter(n => n instanceof Node);
+			let nodes = node.filter(n => n instanceof Node);
 			if (nodes.length > 0)
 				array_prototype.splice.apply(this.array, [index, 0].concat(nodes));
 		}
 		else if (node instanceof ArrayList) {
 			// Other array: copy only the nodes
-			const nodes = node.where(n => n instanceof Node).array;
+			let nodes = node.where(n => n instanceof Node).array;
 			if (nodes.length > 0)
 				array_prototype.splice.apply(this.array, [index, 0].concat(nodes));
 		}
@@ -1927,7 +1927,7 @@
 	// NOTE: The effect of this method differs from the base class ArrayList.removeAt().
 	//       To call the base class implementation, change the interface with the 'L' property.
 	Frontfire_prototype.removeAt = function (index) {
-		const node = this.get(index);
+		let node = this.get(index);
 		if (node)
 			node.remove();
 		return this;   // Support chaining
@@ -1937,7 +1937,7 @@
 	// NOTE: The effect of this method differs from the base class ArrayList.removeFirst().
 	//       To call the base class implementation, change the interface with the 'L' property.
 	Frontfire_prototype.removeFirst = function () {
-		const node = this.get(0);
+		let node = this.get(0);
 		if (node)
 			node.remove();
 		return this;   // Support chaining
@@ -1947,7 +1947,7 @@
 	// NOTE: The effect of this method differs from the base class ArrayList.removeLast().
 	//       To call the base class implementation, change the interface with the 'L' property.
 	Frontfire_prototype.removeLast = function () {
-		const node = this.get(-1);
+		let node = this.get(-1);
 		if (node)
 			node.remove();
 		return this;   // Support chaining
@@ -2937,15 +2937,15 @@
 		if (targetElement instanceof ArrayList)
 			targetElement = targetElement.first;
 
-		const sourceF = new Frontfire(source);
-		const sourceEventName = eventName + ".ff-forward";
-		const dataKey = "forwardEvent." + eventName;
+		let sourceF = new Frontfire(source);
+		let sourceEventName = eventName + ".ff-forward";
+		let dataKey = "forwardEvent." + eventName;
 		if (!sourceF.hasEventListeners(sourceEventName)) {
 			sourceF.on(sourceEventName, event => {
-				const targetElementWeakRefs = getNodeData(source, dataKey);
+				let targetElementWeakRefs = getNodeData(source, dataKey);
 				if (targetElementWeakRefs) {
 					targetElementWeakRefs.forEach(weakRef => {
-						const targetElement = weakRef.deref();
+						let targetElement = weakRef.deref();
 						if (targetElement)
 							new Frontfire(targetElement).trigger(eventName)
 						else
@@ -2955,7 +2955,7 @@
 			});
 		}
 
-		const weakRef = new WeakRef(targetElement);
+		let weakRef = new WeakRef(targetElement);
 		addNodeData(source, dataKey, weakRef);
 	};
 
@@ -2969,11 +2969,11 @@
 		if (targetElement instanceof ArrayList)
 			targetElement = targetElement.first;
 
-		const dataKey = "forwardEvent." + eventName;
-		const targetElementWeakRefs = getNodeData(source, dataKey);
+		let dataKey = "forwardEvent." + eventName;
+		let targetElementWeakRefs = getNodeData(source, dataKey);
 		if (targetElementWeakRefs) {
 			targetElementWeakRefs.forEach(weakRef => {
-				const currentTargetElement = weakRef.deref();
+				let currentTargetElement = weakRef.deref();
 				// Remove the specified element, and all garbage-collected elements as well
 				if (!currentTargetElement ||
 					currentTargetElement && currentTargetElement === targetElement) {
@@ -3040,11 +3040,11 @@
 
 		let cancelled = false;
 		let timeout;
-		const cancel = () => {
+		let cancel = () => {
 			cancelled = true;
 			clearTimeout(timeout);
 		};
-		const finish = () => {
+		let finish = () => {
 			if (cancelled) return;
 			cancel();
 			handler();
@@ -3313,7 +3313,7 @@
 	//
 	// text: The plain text to copy.
 	Frontfire.copyText = text => {
-		const textarea = document.createElement("textarea");
+		let textarea = document.createElement("textarea");
 		textarea.value = text;
 		textarea.readonly = true;
 		textarea.style.position = "absolute";
@@ -3623,8 +3623,8 @@
 	Frontfire.registerPlugin = function (pluginName, createFn, data) {
 		// Define a new property for each Frontfire object that provides the plugin. This property
 		// getter is called whenever the plugin or one of its additional functions are called.
-		const methods = data?.methods;
-		const defaultOptions = data?.defaultOptions;
+		let methods = data?.methods;
+		let defaultOptions = data?.defaultOptions;
 		object_defineProperty(Frontfire_prototype, pluginName, {
 			get: function () {
 				// Plugin default function, returned to make this property callable.
@@ -3637,7 +3637,7 @@
 				// called this property to pass on "this" to the next function
 				if (methods) {
 					for (let key in methods) {
-						const method = methods[key];
+						let method = methods[key];
 						if (isFunction(method)) {
 							pluginDefaultFunction[key] = method.bind(this);
 						}
@@ -3742,8 +3742,8 @@
 		}
 
 		plugins.forEach(entry => {
-			const selector = entry[0];
-			const methodName = entry[1];
+			let selector = entry[0];
+			let methodName = entry[1];
 			if (methodName in Frontfire_prototype) {
 				// Find all descendants of the selected nodes
 				let targets = instance.querySelectorAll(selector);

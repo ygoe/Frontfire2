@@ -88,7 +88,7 @@ function animate(startValue, endValue, setter, duration) {
 	}
 
 	const animationDelay = 10;   // 100 fps
-	const animationCount = Math.round(duration / animationDelay);
+	let animationCount = Math.round(duration / animationDelay);
 	let animationPosition = 0;
 	let timeout;
 	animationStep();
@@ -102,7 +102,7 @@ function animate(startValue, endValue, setter, duration) {
 
 	function animationStep() {
 		if (++animationPosition <= animationCount) {
-			const r = Math.sin(animationPosition / animationCount * Math.PI / 2);
+			let r = Math.sin(animationPosition / animationCount * Math.PI / 2);
 			setter(startValue + (endValue - startValue) * r);
 			timeout = setTimeout(animationStep, animationDelay);
 		}

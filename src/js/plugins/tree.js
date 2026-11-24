@@ -115,7 +115,7 @@ function tree(options) {
 			if (prevElement) {
 				if (event.ctrlKey && !event.shiftKey) {
 					// Just move focused item, can then be selected with Space
-					const prevItem = prevElement.firstChild._item;
+					let prevItem = prevElement.firstChild._item;
 					setFocusedItem(prevItem, prevElement);
 				}
 				else {
@@ -131,7 +131,7 @@ function tree(options) {
 			if (nextElement) {
 				if (event.ctrlKey && !event.shiftKey) {
 					// Just move focused item, can then be selected with Space
-					const nextItem = nextElement.firstChild._item;
+					let nextItem = nextElement.firstChild._item;
 					setFocusedItem(nextItem, nextElement);
 				}
 				else {
@@ -160,10 +160,10 @@ function tree(options) {
 			if (!expanded || event.ctrlKey) {
 				// Already collapsed or not expandable, go to parent
 				// (with Ctrl key: always go to parent, never collapse)
-				const parentElement = getParentItemElement(focusedItemElement);
+				let parentElement = getParentItemElement(focusedItemElement);
 				if (parentElement) {
 					if (event.ctrlKey) {
-						const parentItem = parentElement.firstChild._item;
+						let parentItem = parentElement.firstChild._item;
 						setFocusedItem(parentItem, parentElement);
 					}
 					else {
@@ -184,7 +184,7 @@ function tree(options) {
 				let nextElement = getNextVisibleItemElement(focusedItemElement);
 				if (nextElement) {
 					if (event.ctrlKey) {
-						const nextItem = nextElement.firstChild._item;
+						let nextItem = nextElement.firstChild._item;
 						setFocusedItem(nextItem, nextElement);
 					}
 					else {
@@ -217,7 +217,7 @@ function tree(options) {
 
 	function updateView() {
 		// Remember the current scroll position and clear all elements
-		const scroll = container.scrollY;
+		let scroll = container.scrollY;
 		container.replaceChildren();
 
 		if (opt.singleRoot && opt.items.length > 0) {
@@ -234,18 +234,18 @@ function tree(options) {
 	}
 
 	function createItemElement(item, isRoot) {
-		const element = document.createElement("div");
+		let element = document.createElement("div");
 		element.classList.add("tree-item");
 		if (isRoot)
 			element.classList.add("single-root");
 
-		const mainPart = document.createElement("div");
+		let mainPart = document.createElement("div");
 		mainPart._item = item;
 		mainPart.classList.add("main-part");
 		element.appendChild(mainPart);
 
-		const expander = document.createElement("div");
-		const expanderIcon = document.createElement("div");
+		let expander = document.createElement("div");
+		let expanderIcon = document.createElement("div");
 		if (!isRoot) {
 			expander.classList.add("expander");
 			expanderIcon.classList.add("expander-icon");
@@ -253,7 +253,7 @@ function tree(options) {
 		}
 		mainPart.appendChild(expander);
 
-		const itemContent = document.createElement("div");
+		let itemContent = document.createElement("div");
 		itemContent.classList.add("content");
 		mainPart.appendChild(itemContent);
 
@@ -289,23 +289,23 @@ function tree(options) {
 		itemContent.addEventListener("pointerup", () => {
 			if (isDragging && dropTarget) {
 				// Drop items, use dropTarget and dropPosition ("before"/"after"/"replace")
-				const parentElement = getParentItemElement(dropTarget);
-				const parentItem = parentElement?.firstChild._item;
-				const parentChildren = parentItem ? parentItem[opt.childrenKey] : opt.items;
-				const dropTargetItem = dropTarget.firstChild._item;
+				let parentElement = getParentItemElement(dropTarget);
+				let parentItem = parentElement?.firstChild._item;
+				let parentChildren = parentItem ? parentItem[opt.childrenKey] : opt.items;
+				let dropTargetItem = dropTarget.firstChild._item;
 				let newIndex = parentChildren.indexOf(dropTargetItem);
 				if (dropPosition === "after")
 					newIndex++;
 				for (let i = 0; i < draggedItems.length; i++) {
-					const draggedItem = draggedItems[i];
-					const draggedItemElement = findItemElement(draggedItem);
-					const draggedParentElement = getParentItemElement(draggedItemElement);
-					const draggedParent = draggedParentElement?.firstChild._item;
-					const draggedParentChildren = draggedParent ? draggedParent[opt.childrenKey] : opt.items;
+					let draggedItem = draggedItems[i];
+					let draggedItemElement = findItemElement(draggedItem);
+					let draggedParentElement = getParentItemElement(draggedItemElement);
+					let draggedParent = draggedParentElement?.firstChild._item;
+					let draggedParentChildren = draggedParent ? draggedParent[opt.childrenKey] : opt.items;
 					// Remove the tree item
 					removeItem(draggedItem);
 					// Also remove the item from the data source
-					const oldIndex = draggedParentChildren.indexOf(draggedItem);
+					let oldIndex = draggedParentChildren.indexOf(draggedItem);
 					draggedParentChildren.splice(oldIndex, 1);
 					if (draggedParent === parentItem && oldIndex < newIndex)
 						newIndex--;
@@ -324,8 +324,8 @@ function tree(options) {
 				if (dragSelected) {
 					// Restore selection of dragged items
 					draggedItems.forEach((item, index) => {
-						const dragItemElement = findItemElement(item);
-						const dragItemContent = getItemContentForItemElement(dragItemElement);
+						let dragItemElement = findItemElement(item);
+						let dragItemContent = getItemContentForItemElement(dragItemElement);
 						dragItemContent.classList.add("selected");
 						opt.itemSelected && opt.itemSelected(item, true);
 						if (index === 0)
@@ -407,9 +407,9 @@ function tree(options) {
 					while (parent);
 
 					if (dropTarget !== null) {
-						const pointerItemContent = getItemContentForItemElement(treeItemUnderPointer);
+						let pointerItemContent = getItemContentForItemElement(treeItemUnderPointer);
 						//console.log(pointerItemContent.querySelector(".label").textContent);
-						const itemRect = pointerItemContent.getBoundingClientRect();
+						let itemRect = pointerItemContent.getBoundingClientRect();
 						dragIndicator.style.width = itemRect.width + "px";
 						dragIndicator.style.left = itemRect.left + "px";
 						let cy, height;
@@ -424,10 +424,10 @@ function tree(options) {
 							// Upper half of the hovered item
 							dropTarget = treeItemUnderPointer;
 							dropPosition = "before";
-							const prevItemElement = getPreviousVisibleItemElement(treeItemUnderPointer);
+							let prevItemElement = getPreviousVisibleItemElement(treeItemUnderPointer);
 							if (prevItemElement) {
-								const prevItemContent = getItemContentForItemElement(prevItemElement);
-								const prevRect = prevItemContent.getBoundingClientRect();
+								let prevItemContent = getItemContentForItemElement(prevItemElement);
+								let prevRect = prevItemContent.getBoundingClientRect();
 								cy = (itemRect.top + prevRect.bottom) / 2;
 							}
 							else {
@@ -439,11 +439,11 @@ function tree(options) {
 							// Lower half of the hovered item
 							dropTarget = treeItemUnderPointer;
 							dropPosition = "after";
-							const nextItemElement = getNextVisibleItemElement(treeItemUnderPointer);
+							let nextItemElement = getNextVisibleItemElement(treeItemUnderPointer);
 							if (nextItemElement) {
-								const nextItemContent = getItemContentForItemElement(nextItemElement);
-								const nextRect = nextItemContent.getBoundingClientRect();
-								const childrenContainer = treeItemUnderPointer.firstChild.nextSibling;
+								let nextItemContent = getItemContentForItemElement(nextItemElement);
+								let nextRect = nextItemContent.getBoundingClientRect();
+								let childrenContainer = treeItemUnderPointer.firstChild.nextSibling;
 								if (childrenContainer.style.display !== "none") {
 									// Lower half of an expanded parent item: Change horizontal
 									// placement to that of the first child to indicate that the new
@@ -496,22 +496,22 @@ function tree(options) {
 			}
 		});
 
-		const icon = document.createElement("div");
+		let icon = document.createElement("div");
 		icon.classList.add("icon");
 		itemContent.appendChild(icon);
 
-		const label = document.createElement("div");
+		let label = document.createElement("div");
 		label.classList.add("label");
 		itemContent.appendChild(label);
 
 		updateItemContent(itemContent, item);
 
-		const childrenContainer = document.createElement("div");
+		let childrenContainer = document.createElement("div");
 		childrenContainer.classList.add("children");
 		if (!isRoot)
 			childrenContainer.style.display = "none";
 		element.appendChild(childrenContainer);
-		const childItems = opt.childrenKey ? item[opt.childrenKey] : null;
+		let childItems = opt.childrenKey ? item[opt.childrenKey] : null;
 		if (childItems && childItems.length > 0) {
 			expander.style.visibility = "visible";
 			for (let childItem of childItems) {
@@ -532,18 +532,18 @@ function tree(options) {
 	}
 
 	function insertItem(item, parent) {
-		const childItems = opt.childrenKey ? (parent ? parent[opt.childrenKey] : opt.items) : null;
+		let childItems = opt.childrenKey ? (parent ? parent[opt.childrenKey] : opt.items) : null;
 		if (!childItems)
 			return;
 		let parentElement = findItemElement(parent);
-		const index = childItems.indexOf(item);
-		const childrenContainer = parentElement?.querySelector(".children") ?? container;
-		const insertBeforeChild = index < childrenContainer.children.length ? childrenContainer.children[index] : null;
+		let index = childItems.indexOf(item);
+		let childrenContainer = parentElement?.querySelector(".children") ?? container;
+		let insertBeforeChild = index < childrenContainer.children.length ? childrenContainer.children[index] : null;
 		childrenContainer.insertBefore(createItemElement(item), insertBeforeChild);
 	}
 
 	function removeItem(item) {
-		const itemElement = findItemElement(item);
+		let itemElement = findItemElement(item);
 		if (!itemElement)
 			return;
 		let parentElement = getParentItemElement(itemElement);
@@ -553,7 +553,7 @@ function tree(options) {
 
 		// If the focused item is removed, move the focus to its parent
 		if (itemElement.contains(focusedItemElement)) {
-			const parentItem = parentElement.firstChild._item;
+			let parentItem = parentElement.firstChild._item;
 			setFocusedItem(parentItem, parentElement);
 		}
 		// Same for selection start element
@@ -564,16 +564,16 @@ function tree(options) {
 
 	// Scrolls the item into view if necessary.
 	function scrollItemIntoView(itemElement) {
-		const pos = getElementVerticalPosition(itemElement);
-		const viewportPos = pos - container.scrollTop;
-		const itemContent = getItemContentForItemElement(itemElement);
+		let pos = getElementVerticalPosition(itemElement);
+		let viewportPos = pos - container.scrollTop;
+		let itemContent = getItemContentForItemElement(itemElement);
 		if (viewportPos < 0 || viewportPos + itemContent.offsetHeight > container.clientHeight)
 			container.scrollTo({ top: pos - container.clientHeight / 2, behavior: "smooth" });
 	}
 
 	function clickItem(itemElement, shiftKey, ctrlKey, count) {
-		const item = itemElement.firstChild._item;
-		const itemContent = getItemContentForItemElement(itemElement);
+		let item = itemElement.firstChild._item;
+		let itemContent = getItemContentForItemElement(itemElement);
 
 		// Move focus to clicked element
 		setFocusedItem(item, itemElement);
@@ -582,9 +582,9 @@ function tree(options) {
 		if (shiftKey && opt.multiSelect) {
 			// Set selection range end
 			// With ctrlKey: Extend selection range (don't deselect anything)
-			const direction = getElementVerticalPosition(itemElement, selectionStartElement);
-			const selectedElements = new Set();
-			const newlySelectedElements = [];
+			let direction = getElementVerticalPosition(itemElement, selectionStartElement);
+			let selectedElements = new Set();
+			let newlySelectedElements = [];
 			let el = selectionStartElement;
 			let elItemContent = getItemContentForItemElement(el);
 			if (!elItemContent.classList.contains("selected")) {
@@ -610,7 +610,7 @@ function tree(options) {
 			}
 			if (!ctrlKey) {
 				container.F.querySelectorAll(".selected").forEach(selectedItemContent => {
-					const element = selectedItemContent.parentNode.parentNode;
+					let element = selectedItemContent.parentNode.parentNode;
 					if (!selectedElements.has(element)) {
 						selectedItemContent.classList.remove("selected");
 						if (opt.itemSelected)
@@ -654,8 +654,8 @@ function tree(options) {
 	}
 
 	function updateItemContent(itemContent, item) {
-		const icon = itemContent.getElementsByClassName("icon")[0];
-		const itemIcon = opt.iconGetter ? opt.iconGetter(item) : null;
+		let icon = itemContent.getElementsByClassName("icon")[0];
+		let itemIcon = opt.iconGetter ? opt.iconGetter(item) : null;
 		if (typeof itemIcon === "string") {
 			icon.innerHTML = itemIcon;
 		}
@@ -667,7 +667,7 @@ function tree(options) {
 			icon.innerHTML = "&#x25A0;";
 		}
 
-		const label = itemContent.getElementsByClassName("label")[0];
+		let label = itemContent.getElementsByClassName("label")[0];
 		label.textContent = opt.labelGetter ? opt.labelGetter(item) : "Item";
 
 		if (opt.styleGetter)
@@ -678,10 +678,10 @@ function tree(options) {
 	function isItemExpanded(itemElement) {
 		if (!itemElement)
 			return;   // Item not found
-		const expanderIcon = itemElement.firstChild?.getElementsByClassName("expander-icon")[0];   // only own expander from mainPart, not children
+		let expanderIcon = itemElement.firstChild?.getElementsByClassName("expander-icon")[0];   // only own expander from mainPart, not children
 		if (!expanderIcon)
 			return;   // Item has no expander, must be (expanded) root item
-		const expander = expanderIcon.parentElement;
+		let expander = expanderIcon.parentElement;
 		if (expander.style.visibility !== "visible")
 			return;   // Item cannot be expanded
 		return expanderIcon.classList.contains("expanded");
@@ -691,11 +691,11 @@ function tree(options) {
 	function toggleItemExpanded(itemElement, force) {
 		if (!itemElement)
 			return;
-		const expanderIcon = itemElement.firstChild?.getElementsByClassName("expander-icon")[0];   // only own expander from mainPart, not children
+		let expanderIcon = itemElement.firstChild?.getElementsByClassName("expander-icon")[0];   // only own expander from mainPart, not children
 		if (!expanderIcon)
 			return;   // Item has no expander, nothing to do
-		const childrenContainer = itemElement.firstChild.nextSibling;
-		const item = itemElement.firstChild._item;
+		let childrenContainer = itemElement.firstChild.nextSibling;
+		let item = itemElement.firstChild._item;
 		if (force === true || force !== false && childrenContainer.style.display === "none") {
 			// Currently collapsed: expand now
 			expanderIcon.classList.add("expanded");
@@ -728,7 +728,7 @@ function tree(options) {
 	}
 
 	function getSelectedItems() {
-		const selectedItems = [];
+		let selectedItems = [];
 		Array.from(container.getElementsByClassName("selected")).forEach(selectedItemContent => {
 			selectedItems.push(selectedItemContent.parentNode._item);
 		});
@@ -753,7 +753,7 @@ function tree(options) {
 	}
 
 	function getNextVisibleItemElement(itemElement) {
-		const childrenContainer = itemElement.firstChild.nextSibling;
+		let childrenContainer = itemElement.firstChild.nextSibling;
 		if (childrenContainer.style.display !== "none") {
 			return childrenContainer.firstChild;
 		}
@@ -782,7 +782,7 @@ function tree(options) {
 			// Find last descendent of previous sibling
 			itemElement = itemElement.previousSibling;
 			while (true) {
-				const childrenContainer = itemElement.firstChild.nextSibling;
+				let childrenContainer = itemElement.firstChild.nextSibling;
 				if (childrenContainer.style.display === "none")
 					return itemElement;
 				itemElement = childrenContainer.lastChild;
@@ -810,11 +810,11 @@ function tree(options) {
 		if (baseElement === undefined)
 			baseElement = container;
 		for (let i = 0; i < baseElement.children.length; i++) {
-			const itemElement = baseElement.children[i];
+			let itemElement = baseElement.children[i];
 			if (itemElement.firstChild._item === item)
 				return itemElement;
-			const childrenContainer = itemElement.firstChild.nextSibling;
-			const childSearch = findItemElement(item, childrenContainer);
+			let childrenContainer = itemElement.firstChild.nextSibling;
+			let childSearch = findItemElement(item, childrenContainer);
 			if (childSearch)
 				return childSearch;
 		}
@@ -823,7 +823,7 @@ function tree(options) {
 
 	// Selects an item and makes sure it's visible.
 	function selectItem(item, focus, keepOtherSelected) {
-		const itemElement = findItemElement(item);
+		let itemElement = findItemElement(item);
 		if (!itemElement)
 			return;
 
@@ -839,7 +839,7 @@ function tree(options) {
 
 		// Select item
 		selectionStartElement = itemElement;
-		const itemContent = getItemContentForItemElement(itemElement);
+		let itemContent = getItemContentForItemElement(itemElement);
 		itemContent.classList.add("selected");
 		if (!keepOtherSelected) {
 			Array.from(container.getElementsByClassName("selected")).forEach(selectedItemContent => {
@@ -856,11 +856,11 @@ function tree(options) {
 
 	// Deselects an item.
 	function deselectItem(item, focus) {
-		const itemElement = findItemElement(item);
+		let itemElement = findItemElement(item);
 		if (!itemElement)
 			return;
 
-		const itemContent = getItemContentForItemElement(itemElement);
+		let itemContent = getItemContentForItemElement(itemElement);
 		itemContent.classList.remove("selected");
 		if (focus)
 			setFocusedItem(item, itemElement);
@@ -869,11 +869,11 @@ function tree(options) {
 
 	// Determines whether an item is selected.
 	function isItemSelected(item) {
-		const itemElement = findItemElement(item);
+		let itemElement = findItemElement(item);
 		if (!itemElement)
 			return;
 
-		const itemContent = getItemContentForItemElement(itemElement);
+		let itemContent = getItemContentForItemElement(itemElement);
 		return itemContent.classList.contains("selected");
 	}
 
@@ -882,10 +882,10 @@ function tree(options) {
 	// whether the user has currently placed the mouse cursor over an item. Use the callback
 	// function in options.itemHover for this purpose instead.
 	function hoverItem(item, isHovered) {
-		const itemElement = findItemElement(item);
+		let itemElement = findItemElement(item);
 		if (!itemElement)
 			return;
-		const itemContent = getItemContentForItemElement(itemElement);
+		let itemContent = getItemContentForItemElement(itemElement);
 		if (isHovered !== undefined)
 			itemContent.classList.toggle("hover", isHovered);
 		else
@@ -904,10 +904,10 @@ function tree(options) {
 
 	// Updates the item in the tree view.
 	function updateItem(item) {
-		const itemElement = findItemElement(item);
+		let itemElement = findItemElement(item);
 		if (!itemElement)
 			return;
-		const itemContent = getItemContentForItemElement(itemElement);
+		let itemContent = getItemContentForItemElement(itemElement);
 		updateItemContent(itemContent, item);
 	}
 

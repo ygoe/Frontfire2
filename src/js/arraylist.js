@@ -119,7 +119,7 @@
 
 	// Define iterator to support for/of loops over the array (for/in cannot be customised)
 	ArrayList_prototype[Symbol.iterator] = function () {
-		const array = this.array;
+		let array = this.array;
 		let position = -1;
 		let isDone = false;
 		return {
@@ -145,7 +145,7 @@
 			throw new RangeError("Value for step must not be 0.");
 		else
 			requireInteger(step, "step");
-		const array = [];
+		let array = [];
 		for (let i = 0; i < count; i++) {
 			array.push(start);
 			start += step;
@@ -240,7 +240,7 @@
 
 	// Computes the average value of items in the array.
 	ArrayList_prototype.average = function (selector) {
-		const array = this.array;
+		let array = this.array;
 		if (array.length > 0)
 			return array.reduce((a, b) => a + (selector ? selector(b) : b), 0) / array.length;
 	};
@@ -252,12 +252,12 @@
 	ArrayList_prototype.binarySearch = function (item, comparer) {
 		if (!comparer)
 			comparer = (a, b) => a === b ? 0 : a < b ? -1 : 1;
-		const array = this.array;
+		let array = this.array;
 		let start = 0;
 		let end = array.length - 1;
 		do {
 			let mid = Math.floor((start + end) / 2);
-			const cmp = comparer(array[mid], item);
+			let cmp = comparer(array[mid], item);
 			if (cmp === 0) {
 				start = mid;
 				end = mid;
@@ -270,7 +270,7 @@
 			}
 		}
 		while (start < end);
-		const cmp = comparer(array[start], item);
+		let cmp = comparer(array[start], item);
 		if (cmp === 0) {
 			return start;
 		}
@@ -319,7 +319,7 @@
 
 	// Returns the last item in the array that satisfies a condition.
 	ArrayList_prototype.findLast = function (predicate, thisArg) {
-		const array = this.array;
+		let array = this.array;
 		for (let i = array.length - 1; i >= 0; i--) {
 			if (predicate.call(thisArg, array[i], i, array))
 				return array[i];
@@ -328,7 +328,7 @@
 
 	// Returns the index of the last item in the array that satisfies a condition.
 	ArrayList_prototype.findLastIndex = function (predicate, thisArg) {
-		const array = this.array;
+		let array = this.array;
 		for (let i = array.length - 1; i >= 0; i--) {
 			if (predicate.call(thisArg, array[i], i, array))
 				return i;
@@ -477,7 +477,7 @@
 
 	// Removes an item by value from the array.
 	ArrayList_prototype.remove = function (item) {
-		const index = this.array.indexOf(item);
+		let index = this.array.indexOf(item);
 		if (index !== -1) {
 			this.array.splice(index, 1);
 			return true;
@@ -487,10 +487,10 @@
 
 	// Removes and returns all items from the array that satisfy a condition.
 	ArrayList_prototype.removeAll = function (predicate, thisArg) {
-		const array = this.array;
+		let array = this.array;
 		if (!predicate)
 			return new ArrayList(array.splice(0));
-		const removed = [];
+		let removed = [];
 		for (let i = 0; i < array.length; ) {
 			if (predicate.call(thisArg, array[i], i, array)) {
 				removed.push(array.splice(i, 1)[0]);
@@ -524,9 +524,9 @@
 	ArrayList_prototype.removeRange = function (start, count) {
 		if (typeof start === "object" && start.length !== undefined) {
 			// Remove all the specified items, not an index range
-			const removed = [];
+			let removed = [];
 			start.forEach(item => {
-				const index = this.array.indexOf(item);
+				let index = this.array.indexOf(item);
 				if (index !== -1) {
 					this.array.splice(index, 1);
 					removed.push(item);
@@ -549,7 +549,7 @@
 
 	// Replaces the first item in the array.
 	ArrayList_prototype.replace = function (oldItem, newItem) {
-		const index = this.array.indexOf(oldItem);
+		let index = this.array.indexOf(oldItem);
 		if (index !== -1) {
 			this.array[index] = newItem;
 			return true;
@@ -576,12 +576,12 @@
 	// Shuffles the array using a Fisher-Yates algorithm.
 	// Returns the instance to support chaining.
 	ArrayList_prototype.shuffle = function () {
-		const array = this.array;
+		let array = this.array;
 		for (let i = array.length - 1; i > 0; i--) {
 			// Pick the next item to swap to this position
-			const j = Math.floor(Math.random() * (i + 1));
+			let j = Math.floor(Math.random() * (i + 1));
 			// Swap items at i and j
-			const tmp = array[i];
+			let tmp = array[i];
 			array[i] = array[j];
 			array[j] = tmp;
 		}
@@ -643,10 +643,10 @@
 	// Returns an ArrayList of ArrayLists.
 	ArrayList_prototype.chunk = function (length, pad) {
 		requireInteger(length, 1, "length");
-		const chunks = [];
-		const array = this.array;
+		let chunks = [];
+		let array = this.array;
 		for (let i = 0; i < array.length; i += length) {
-			const chunk = array.slice(i, i + length);
+			let chunk = array.slice(i, i + length);
 			if (pad !== undefined) {
 				while (chunk.length < length) {
 					chunk.push(pad);
@@ -661,7 +661,7 @@
 	// See also: Array.concat()
 	ArrayList_prototype.concat = function () {
 		// Accept Array and ArrayList as input
-		const arrayArgs = Array_prototype.map.call(arguments, a => a && a.array ? a.array : a);
+		let arrayArgs = Array_prototype.map.call(arguments, a => a && a.array ? a.array : a);
 		return new ArrayList(this.array.concat.apply(this.array, arrayArgs));
 	};
 
@@ -676,7 +676,7 @@
 	ArrayList_prototype.cycle = function (count) {
 		if (this.length === 0)
 			return new ArrayList();
-		const result = [];
+		let result = [];
 		while (count > this.length) {
 			Array_prototype.splice.apply(result, [result.length, 0].concat(this.array));
 			count -= this.length;
@@ -713,15 +713,15 @@
 	// from each group key and an ArrayList of the items in the group.
 	// The order of the items in each returned group is the same as in the original array.
 	ArrayList_prototype.groupBy = function (keySelector, elementSelector) {
-		const groups = new Map();
+		let groups = new Map();
 		this.array.forEach(i => {
-			const key = keySelector(i);
-			const value = elementSelector ? elementSelector(i) : i;
+			let key = keySelector(i);
+			let value = elementSelector ? elementSelector(i) : i;
 			if (!groups.has(key)) {
 				groups.set(key, new ArrayList([value]));
 			}
 			else {
-				const arr = groups.get(key);
+				let arr = groups.get(key);
 				arr.add(value);
 			}
 		});
@@ -744,7 +744,7 @@
 	// Secondary sorting is done by providing more key selector arguments. An argument of 1 or -1
 	// sets the sort direction of the following keys ascending or descending, respectively.
 	ArrayList_prototype.orderBy = function (keySelector) {
-		const array = this.array.concat();
+		let array = this.array.concat();
 		sortArrayBy(array, arguments, 1);
 		return new ArrayList(array);
 	};
@@ -753,7 +753,7 @@
 	// Secondary sorting is done by providing more key selector arguments. An argument of 1 or -1
 	// sets the sort direction of the following keys ascending or descending, respectively.
 	ArrayList_prototype.orderByDescending = function (keySelector) {
-		const array = this.array.concat();
+		let array = this.array.concat();
 		sortArrayBy(array, arguments, -1);
 		return new ArrayList(array);
 	};
@@ -762,7 +762,7 @@
 	// Secondary sorting is done by providing more key selector arguments. An argument of 1 or -1
 	// sets the sort direction of the following keys ascending or descending, respectively.
 	ArrayList_prototype.orderByUseLocale = function (keySelector) {
-		const array = this.array.concat();
+		let array = this.array.concat();
 		sortArrayBy(array, arguments, 1, true);
 		return new ArrayList(array);
 	};
@@ -771,7 +771,7 @@
 	// Secondary sorting is done by providing more key selector arguments. An argument of 1 or -1
 	// sets the sort direction of the following keys ascending or descending, respectively.
 	ArrayList_prototype.orderByDescendingUseLocale = function (keySelector) {
-		const array = this.array.concat();
+		let array = this.array.concat();
 		sortArrayBy(array, arguments, -1, true);
 		return new ArrayList(array);
 	};
@@ -785,7 +785,7 @@
 	// Returns a copy of the array with the items rearranged by a mapping function that maps the
 	// source index to the target index.
 	ArrayList_prototype.rearrange = function (mapper) {
-		const array = [];
+		let array = [];
 		for (let i = 0; i < this.length; i++) {
 			array[mapper(i)] = this.array[i];
 		}
@@ -797,8 +797,8 @@
 		requireInteger(count, 0, "count");
 		if (!count)
 			return new ArrayList();
-		const array = this.array;
-		const result = array.concat();
+		let array = this.array;
+		let result = array.concat();
 		for (let i = 1; i < count; i++) {
 			result.splice(result.length, 0, ...array);
 		}
@@ -851,7 +851,7 @@
 
 	// Returns a copy of the array without the first items that satisfy a condition.
 	ArrayList_prototype.skipWhile = function (predicate) {
-		const start = this.array.findIndex(i => !predicate(i));
+		let start = this.array.findIndex(i => !predicate(i));
 		if (start === -1)
 			return new ArrayList();
 		return new ArrayList(this.array.slice(start));
@@ -866,7 +866,7 @@
 
 	// Returns all items in the array that occur after an item.
 	ArrayList_prototype.takeAfter = function (item) {
-		const index = this.array.indexOf(item);
+		let index = this.array.indexOf(item);
 		if (index === -1)
 			return new ArrayList();
 		return new ArrayList(this.array.slice(index + 1));
@@ -874,7 +874,7 @@
 
 	// Returns all items in the array that occur before an item.
 	ArrayList_prototype.takeBefore = function (item) {
-		const index = this.array.indexOf(item);
+		let index = this.array.indexOf(item);
 		if (index === -1)
 			return new ArrayList();
 		return new ArrayList(this.array.slice(0, index));
@@ -883,7 +883,7 @@
 	// Returns every nth item of the array.
 	ArrayList_prototype.takeEvery = function (step, start, count) {
 		requireInteger(step, 1, "step");
-		const result = [];
+		let result = [];
 		for (let i = start || 0; i < this.length && (count === undefined || result.length < count); i += step) {
 			result.push(this.array[i]);
 		}
@@ -914,14 +914,14 @@
 
 	// Returns a Map of the items of the array.
 	ArrayList_prototype.toMap = function (keySelector, valueSelector) {
-		const map = new Map();
-		const array = this.array;
+		let map = new Map();
+		let array = this.array;
 		if (typeof keySelector === "string") {
-			const keyName = keySelector;
+			let keyName = keySelector;
 			keySelector = item => item[keyName];
 		}
 		if (typeof valueSelector === "string") {
-			const valueName = valueSelector;
+			let valueName = valueSelector;
 			valueSelector = item => item[valueName];
 		}
 		for (let i = 0; i < array.length; i++) {
@@ -940,14 +940,14 @@
 
 	// Returns an Object of the items of the array.
 	ArrayList_prototype.toObject = function (keySelector, valueSelector) {
-		const obj = {};
-		const array = this.array;
+		let obj = {};
+		let array = this.array;
 		if (typeof keySelector === "string") {
-			const keyName = keySelector;
+			let keyName = keySelector;
 			keySelector = item => item[keyName];
 		}
 		if (typeof valueSelector === "string") {
-			const valueName = valueSelector;
+			let valueName = valueSelector;
 			valueSelector = item => item[valueName];
 		}
 		for (let i = 0; i < array.length; i++) {
@@ -973,8 +973,8 @@
 		if (this.length > 0 && this.array[0].length === undefined) {
 			// Flat array, transpose directly by index column/row mapping
 			requireInteger(chunkSize, 1, "chunkSize");
-			const array = [];
-			const chunkCount = Math.ceil(this.length / chunkSize);
+			let array = [];
+			let chunkCount = Math.ceil(this.length / chunkSize);
 			for (let i = 0; i < this.length; i++) {
 				array[(i % chunkSize) * chunkCount + Math.floor(i / chunkSize)] = this.array[i];
 			}
@@ -982,8 +982,8 @@
 		}
 
 		// Process array of arrays
-		const result = [];
-		const maxArrayLength = Math.max(...this.array.map(a => a.length));
+		let result = [];
+		let maxArrayLength = Math.max(...this.array.map(a => a.length));
 		for (let a = 0; a < maxArrayLength; a++) {
 			result.push(new ArrayList(this.array.map(innerArray => (innerArray.array ? innerArray.array : innerArray)[a])));
 		}
@@ -1009,26 +1009,26 @@
 	// array, also called set difference.
 	// The order of the returned items is the same as the original array.
 	ArrayList_prototype.except = function (other) {
-		const otherSet = new Set(other);
+		let otherSet = new Set(other);
 		return new ArrayList(Array.from(new Set(this.array)).filter(i => !otherSet.has(i)));
 	};
 
 	// Returns a new array with the unique items that exist in both the array and the other array.
 	// The order of the returned items is the same as the original array.
 	ArrayList_prototype.intersect = function (other) {
-		const otherSet = new Set(other);
+		let otherSet = new Set(other);
 		return new ArrayList(Array.from(new Set(this.array)).filter(i => otherSet.has(i)));
 	};
 
 	// Determines whether the array is a subset of the other array.
 	ArrayList_prototype.isSubsetOf = function (other) {
-		const otherSet = new Set(other);
+		let otherSet = new Set(other);
 		return this.array.every(i => otherSet.has(i));
 	};
 
 	// Determines whether the array is a superset of the other array.
 	ArrayList_prototype.isSupersetOf = function (other) {
-		const thisSet = new Set(this.array);
+		let thisSet = new Set(this.array);
 		return Array.from(other).every(i => thisSet.has(i));
 	};
 
@@ -1038,9 +1038,9 @@
 		// Accept Array and ArrayList as input
 		if (other.array)
 			other = other.array;
-		const array = this.array;
-		const thisSet = new Set(array);
-		const otherSet = new Set(other);
+		let array = this.array;
+		let thisSet = new Set(array);
+		let otherSet = new Set(other);
 		for (let i = 0; i < array.length; i++) {
 			if (!otherSet.has(array[i]))
 				return false;
@@ -1057,10 +1057,10 @@
 	// The order of the returned items is the same as the original array, followed by the new items
 	// from the other array.
 	ArrayList_prototype.symmetricDifference = function (other) {
-		const thisSet = new Set(this.array);
-		const otherSet = new Set(other);
-		const thisUnique = Array.from(thisSet);
-		const otherUnique = Array.from(otherSet);
+		let thisSet = new Set(this.array);
+		let otherSet = new Set(other);
+		let thisUnique = Array.from(thisSet);
+		let otherUnique = Array.from(otherSet);
 		return new ArrayList(thisUnique
 			.filter(i => !otherSet.has(i))
 			.concat(otherUnique.filter(i => !thisSet.has(i))));
@@ -1108,13 +1108,13 @@
 					direction = keySelector;
 				}
 				else {
-					const ka = keySelector(a);
-					const kb = keySelector(b);
+					let ka = keySelector(a);
+					let kb = keySelector(b);
 
 					// Check the level of definition first.
 					// nulls always follow after values, undefineds follow after nulls.
-					const kaLevel = getDefinitionLevel(ka);
-					const kbLevel = getDefinitionLevel(kb);
+					let kaLevel = getDefinitionLevel(ka);
+					let kbLevel = getDefinitionLevel(kb);
 					if (kaLevel > kbLevel) return -1;
 					if (kaLevel < kbLevel) return 1;
 
@@ -1147,7 +1147,7 @@
 			constraint = (i, o) => true;
 		if (!selector)
 			selector = (i, o) => Object.assign({}, i, o);
-		const result = [];
+		let result = [];
 		array.forEach(i => {
 			let foundOther = false;
 			other.forEach(o => {

@@ -197,13 +197,13 @@
 		language = language || document.documentElement.lang;
 		if (!(language in colorNames))
 			language = "en";
-		const names = colorNames[language];
+		let names = colorNames[language];
 		return names[colorId];
 	};
 
 	// Determines whether a color is a primary color.
 	DataColor.isPrimary = function (colorId) {
-		const colorEntry = colorData[colorId];
+		let colorEntry = colorData[colorId];
 		if (!colorEntry)
 			return undefined;
 		return !!colorEntry.primary;
@@ -211,7 +211,7 @@
 
 	// Gets the color specified by its ID, type and theme.
 	DataColor.getColor = function (colorId, type, darkTheme) {
-		const colorEntry = colorData[colorId];
+		let colorEntry = colorData[colorId];
 		if (!colorEntry)
 			return undefined;
 		let hue = colorEntry.h;
@@ -222,7 +222,7 @@
 
 	// Gets a custom color specified by its hue, type and theme.
 	DataColor.getFreeColor = function (hue, type, darkTheme) {
-		const ids = Object.keys(colorData);
+		let ids = Object.keys(colorData);
 		hue = mod360(hue);
 		let prevId, nextId;
 		for (let id in colorData) {
@@ -236,18 +236,18 @@
 			prevId = ids[ids.length - 1];
 		if (!nextId)
 			nextId = ids[0];
-		const range = mod360(colorData[nextId].h - colorData[prevId].h);
-		const offset = mod360(hue - colorData[prevId].h);
-		const rel = offset / range;
+		let range = mod360(colorData[nextId].h - colorData[prevId].h);
+		let offset = mod360(hue - colorData[prevId].h);
+		let rel = offset / range;
 		//console.log("hue:", hue, "prev:", prevId, colorData[prevId].h, "next:", nextId, colorData[nextId].h, "rel:", rel);
-		const t = darkTheme ? "d" : "l";
-		const sMin = colorData[prevId]["s" + t][type];
-		const sRange = colorData[nextId]["s" + t][type] - colorData[prevId]["s" + t][type];
-		const lMin = colorData[prevId]["l" + t][type];
-		const lRange = colorData[nextId]["l" + t][type] - colorData[prevId]["l" + t][type];
+		let t = darkTheme ? "d" : "l";
+		let sMin = colorData[prevId]["s" + t][type];
+		let sRange = colorData[nextId]["s" + t][type] - colorData[prevId]["s" + t][type];
+		let lMin = colorData[prevId]["l" + t][type];
+		let lRange = colorData[nextId]["l" + t][type] - colorData[prevId]["l" + t][type];
 		//console.log("sMin:", sMin, "sRange:", sRange, "lMin:", lMin, "lRange:", lRange);
-		const s = Math.round((sMin + rel * sRange) * 100) / 100;
-		const l = Math.round((lMin + rel * lRange) * 100) / 100;
+		let s = Math.round((sMin + rel * sRange) * 100) / 100;
+		let l = Math.round((lMin + rel * lRange) * 100) / 100;
 		//console.log(hue, s, l);
 		return `hsl(${hue}, ${s}%, ${l}%)`;
 	}
@@ -256,16 +256,16 @@
 	// The return value can be used with the getFreeColor function.
 	DataColor.getFreeHue = function (x) {
 		if (x < 0 || x >= 1) x = 0;
-		const ids = Object.keys(colorData);
-		const i0 = Math.trunc(ids.length * x);
-		const i1 = (i0 + 1) % ids.length;
-		const rel = (ids.length * x) - i0;
+		let ids = Object.keys(colorData);
+		let i0 = Math.trunc(ids.length * x);
+		let i1 = (i0 + 1) % ids.length;
+		let rel = (ids.length * x) - i0;
 		//console.log(i0, i1, rel);
-		const prevId = ids[i0];
-		const nextId = ids[i1];
-		const hMin = colorData[prevId].h;
-		const hRange = mod360(colorData[nextId].h - colorData[prevId].h);
-		const h = Math.round((hMin + rel * hRange) * 100) / 100;
+		let prevId = ids[i0];
+		let nextId = ids[i1];
+		let hMin = colorData[prevId].h;
+		let hRange = mod360(colorData[nextId].h - colorData[prevId].h);
+		let h = Math.round((hMin + rel * hRange) * 100) / 100;
 		return mod360(h);
 	}
 

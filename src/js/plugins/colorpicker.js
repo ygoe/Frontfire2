@@ -127,11 +127,11 @@ function colorPicker(options) {
 				};
 				dataPaletteTab.append(grid);
 				let isDark = container.F.dark;
-				const colorTypes = opt.colorUse === "background" ? ["b0", "b1", "b2"] : ["f0", "f1", "f2"];
+				let colorTypes = opt.colorUse === "background" ? ["b0", "b1", "b2"] : ["f0", "f1", "f2"];
 				colorTypes.forEach(type => {
 					colorIds.forEach(colorId => {
-						const dataColor = DataColor.getColor(colorId, type, isDark);
-						const swatch = F.c("a");
+						let dataColor = DataColor.getColor(colorId, type, isDark);
+						let swatch = F.c("a");
 						swatch.classList.add("swatch");
 						swatch.dataset.colorId = colorId;
 						swatch.dataset.type = type;
@@ -145,7 +145,7 @@ function colorPicker(options) {
 						grid.append(swatch);
 						swatch.F.on("click", event => {
 							event.preventDefault();
-							const a = opt.color.a;
+							let a = opt.color.a;
 							let dataColorWasNull = !opt.dataColor;
 							opt.color = new Color(swatch.style.backgroundColor);
 							opt.dataColor = colorId + "-" + type.substring(1, 2);
@@ -205,13 +205,13 @@ function colorPicker(options) {
 		};
 		genericPaletteTab.append(grid);
 		const x1 = 7;
-		const x2 = colors.length / x1;
+		let x2 = colors.length / x1;
 		for (let i = 0; i < colors.length; i++) {
 			// Transpose columns to rows
-			const j = (i - Math.floor(i / x2) * x2) * x1 + Math.floor(i / x2);
-			const c = new Color(colors[j]);
+			let j = (i - Math.floor(i / x2) * x2) * x1 + Math.floor(i / x2);
+			let c = new Color(colors[j]);
 			c.format = "HTML";
-			const swatch = F.c("a");
+			let swatch = F.c("a");
 			swatch.F.style = {
 				backgroundColor: String(c),
 				outline: "solid 0px " + (c.gray().r < 100 ? "#eee" : "#000"),
@@ -221,7 +221,7 @@ function colorPicker(options) {
 			grid.append(swatch);
 			swatch.F.on("click", event => {
 				event.preventDefault();
-				const a = opt.color.a;
+				let a = opt.color.a;
 				opt.color = new Color(c);
 				opt.dataColor = null;
 				if (a) opt.color.a = a;
@@ -245,9 +245,9 @@ function colorPicker(options) {
 			gridTemplateRows: "auto"
 		};
 		detailsTab.append(grid);
-		const makeSlider = (label, colorProp, max) => {
-			const marginTop = colorProp === "h" ? "10px" : "0";
-			const factor = colorProp === "s" || colorProp === "l" ? 100 : 1;
+		let makeSlider = (label, colorProp, max) => {
+			let marginTop = colorProp === "h" ? "10px" : "0";
+			let factor = colorProp === "s" || colorProp === "l" ? 100 : 1;
 			let labelElement = F.c("div");
 			labelElement.style.marginTop = marginTop;
 			labelElement.style.paddingTop = "2px";
@@ -282,7 +282,7 @@ function colorPicker(options) {
 				updateView(undefined, isHSL, !isHSL);
 				updatingSlider = false;
 			});
-			const onInputEvent = () => {
+			let onInputEvent = () => {
 				if (updatingInput) return;   // Already updating this input
 				let value = +detailsInputs[colorProp].value;
 				if (isNaN(value)) return;   // Ignore this input event
@@ -381,9 +381,9 @@ function colorPicker(options) {
 			previewHex.value = String(opt.color);
 			previewPanel.append(previewHex);
 			previewHex.F.on("input", event => {
-				const val = previewHex.value;
+				let val = previewHex.value;
 				if (val.trim().match(/^#[0-9A-Za-z]{6}$/)) {
-					const c = new Color(val);
+					let c = new Color(val);
 					opt.color = c;
 					opt.dataColor = null;
 					updateView(false, undefined, true);
@@ -396,7 +396,7 @@ function colorPicker(options) {
 		container.F.on("darkthemechanging", () => {
 			let isDark = container.F.dark;
 			dataPaletteTab?.querySelectorAll("a.swatch").forEach(swatch => {
-				const dataColor = DataColor.getColor(swatch.dataset.colorId, swatch.dataset.type, isDark);
+				let dataColor = DataColor.getColor(swatch.dataset.colorId, swatch.dataset.type, isDark);
 				swatch.F.style = {
 					backgroundColor: dataColor,
 					outline: "solid 0px " + (Color(dataColor).gray().r < 100 ? "#eee" : "#000")
@@ -430,7 +430,7 @@ function colorPicker(options) {
 			if (opt.withAlpha) {
 				alphaSlider.F.slider.value = opt.color.a * 100;
 				alphaSlider.querySelector(".ff-range").style.background = "transparent";
-				const pattern =
+				let pattern =
 					container.F.dark ?
 					"iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKAQMAAAC3/F3+AAAABlBMVEUvLy9PT08CGcynAAAAEElEQVR4XmNgP4CCfjAgIwB8gwi88/AFZQAAAABJRU5ErkJggg" :
 					"iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKAQMAAAC3/F3+AAAABlBMVEXQ0NDw8PAEPQNRAAAAEElEQVR4XmNgP4CCfjAgIwB8gwi88/AFZQAAAABJRU5ErkJggg";
@@ -461,7 +461,7 @@ function colorPicker(options) {
 				}
 			});
 
-			const updateSliderColor = (colorProp, max) => {
+			let updateSliderColor = (colorProp, max) => {
 				let slider = detailsSliders[colorProp];
 				let isHSL = ["h", "s", "l"].includes(colorProp);
 
@@ -698,7 +698,7 @@ F.colorPickerModal = options => {
 	let modal = div.F.modal();
 
 	var promise = new Promise((resolve, reject) => {
-		const resolveInternal = result => {
+		let resolveInternal = result => {
 			if (options.separateDark) {
 				resolve({
 					color: result,
