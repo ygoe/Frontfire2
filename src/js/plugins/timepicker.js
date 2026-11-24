@@ -532,8 +532,7 @@ function timePicker(options) {
 					while (count-- > 0) {
 						let isOverflow;
 						let myPart = part;
-						do
-						{
+						do {
 							partData[myPart.name] += direction;
 							isOverflow = false;
 							if (direction > 0 && partData[myPart.name] > getPartMax(myPart)) {
@@ -1833,8 +1832,7 @@ function ClockView(container, boxSize, translate, partName, partDataAccessor, ch
 						line2.setAttribute("x2", Math.sin(angle) * radius + clockRadius);
 						line2.setAttribute("y2", -Math.cos(angle) * radius + clockRadius);
 					}
-					else
-					{
+					else {
 						// Remove secondary (hour) line
 						line2.setAttribute("visibility", "hidden");
 					}

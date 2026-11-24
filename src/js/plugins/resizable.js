@@ -1,4 +1,4 @@
-﻿// ==================== Resizable plugin ====================
+// ==================== Resizable plugin ====================
 
 const resizableClass = "ff-resizable";
 

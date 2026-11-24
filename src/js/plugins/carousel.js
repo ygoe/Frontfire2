@@ -1,4 +1,4 @@
-﻿// ==================== Carousel plugin ====================
+// ==================== Carousel plugin ====================
 
 const carouselClass = "ff-carousel";
 const carouselIndicatorClass = "ff-carousel-indicator";
