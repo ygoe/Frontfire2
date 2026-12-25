@@ -122,18 +122,18 @@ public class App
 		Copy(@"..\doc\res\*", dir);
 		Copy(@"..\logo\frontfire.svg", dir);
 		dir = "";
-		Copy(@"..\readme.md", dir);
+		Copy(@"..\README.md", dir);
 
 		// Adjust include paths in doc files
 		UpdateFile(@"doc\*.html", @"\.\./src/css/build", "../css-min", true);
 		UpdateFile(@"doc\*.html", @"\.\./logo", "res", true);
 		UpdateFile(@"doc\*.html", @"\.\./src/js/build", "../js-singlefile-min", true);
-		UpdateFile(@".\readme.md", @"src=""logo/", @"src=""doc/res/", true);
-		UpdateFile(@".\readme.md", @"\(license\.txt\)", "(doc/license.txt)", true);
+		UpdateFile(@".\README.md", @"src=""logo/", @"src=""doc/res/", true);
+		UpdateFile(@".\README.md", @"\(license\.txt\)", "(doc/license.txt)", true);
 
 		// Create the archive
-		Exec("7za", "a frontfire_" + version + ".zip js js-min js-singlefile js-singlefile-min css css-min doc readme.md");
-		Exec("7za", "a frontfire_" + version + ".7z js js-min js-singlefile js-singlefile-min css css-min doc readme.md");
+		Exec("7za", "a frontfire_" + version + ".zip js js-min js-singlefile js-singlefile-min css css-min doc README.md");
+		Exec("7za", "a frontfire_" + version + ".7z js js-min js-singlefile js-singlefile-min css css-min doc README.md");
 
 		// Delete the uncompressed files, leaving only the archive in the dist directory
 		Directory.Delete("js", true);
@@ -143,7 +143,7 @@ public class App
 		Directory.Delete("css", true);
 		Directory.Delete("css-min", true);
 		Directory.Delete("doc", true);
-		File.Delete("readme.md");
+		File.Delete("README.md");
 		Directory.SetCurrentDirectory("..");
 
 		// Update minified compressed file sizes in readme file
@@ -288,7 +288,7 @@ public class App
 			sizeStr = sizeKiB.ToString("0.0", CultureInfo.InvariantCulture);
 
 		bool modified = false;
-		string[] lines = File.ReadAllLines("readme.md");
+		string[] lines = File.ReadAllLines("README.md");
 		for (int i = 0; i < lines.Length; i++)
 		{
 			if (Regex.IsMatch(lines[i], pattern))
@@ -303,7 +303,7 @@ public class App
 			}
 		}
 		if (modified)
-			File.WriteAllLines("readme.md", lines);
+			File.WriteAllLines("README.md", lines);
 		return modified;
 	}
 

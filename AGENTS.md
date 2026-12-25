@@ -18,7 +18,7 @@ Builds are produced by **[Mini Web Compiler](https://github.com/ygoe/MiniWebComp
 
 - Build outputs land in `src/css/build/` and `src/js/build/` (these dirs are excluded from VS Code search and from `jsconfig.json`).
 - [miniwebcompiler.cmd](miniwebcompiler.cmd) is a post-build hook that copies build outputs into other local projects on the developer's machine — irrelevant to library logic.
-- [pack.cmd](pack.cmd) (a PowerShell/C# polyglot script) updates the version and year across all source/doc files, creates the release archives in `dist/`, and refreshes file sizes in [readme.md](readme.md).
+- [pack.cmd](pack.cmd) (a PowerShell/C# polyglot script) updates the version and year across all source/doc files, creates the release archives in `dist/`, and refreshes file sizes in [README.md](README.md).
 - **Building is not required to use the library** — only to produce distribution files.
 
 The single source of truth for the version number is the first `Version X.Y.Z` heading in [doc/changes.html](doc/changes.html); `pack.cmd` propagates it everywhere.
@@ -152,7 +152,7 @@ New public CSS classes must be added as members to `doc/frontfire-ui-classes.htm
 - Keep lines within 100 chars, counting a tab as 4 columns. Go past that only where a break would hurt readability or deviate from similar lines nearby, and rarely past 120.
 - When wrapping calls, either move all call arguments together on the next line, or move each argument on its own line. Never place more than one argument in a line where all arguments span multiple lines. When wrapping arguments, always wrap the first argument and don't keep it on the line with the method name. Only deviate from this rule for groups of adjacent short arguments that belong together, e.g. coordinates with x and y, or maps with key and value, and where the line length limit is not exceeded.
 - Prefer early returns over nested conditions: handle invalid and trivial cases first and keep the main path at the lowest indentation level.
-- Files use CRLF line endings unless LF endings are necessary (e.g. for Bash scripts), and `.gitattributes` disables git's line ending normalization, so write new and edited files with CRLF.
+- Files use CRLF line endings unless LF endings are necessary (e.g. for Bash scripts), and `.gitattributes` disables git's line ending normalization, so write new and edited files with CRLF. A tool that can only write LF endings needs a conversion of each file it creates to CRLF, with `unix2dos <file>...` in Git Bash, which keeps UTF-8 without BOM; edits keep a file's existing endings.
 - Files use UTF-8 encoding without BOM.
 - License header (BSD-style, "Copyright (c) ... Yves Goergen") tops each entry file.
 
