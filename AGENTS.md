@@ -25,7 +25,16 @@ The single source of truth for the version number is the first `Version X.Y.Z` h
 
 ## Tests
 
-Tests are standalone HTML pages in [test/](test/), opened directly in a browser. [test/frontfire-core-tests.js](test/frontfire-core-tests.js) defines `testAll()` and per-area functions (`testCollection()`, `testDom()`, …) that return `true`/`false` and log failures to the console. There is no test runner or CI test step.
+Tests run in a real browser, without any dependencies. Each suite in [test/](test/) is an HTML page (`*-tests.html`) that can be opened directly, with its tests in a `.js` file of the same name. The page only calls `runTests(libraryNames, testFiles)` from [test/test-runner.js](test/test-runner.js). There is no CI test step.
+
+- [test/run-tests.cmd](test/run-tests.cmd) runs all suites in a headless browser and sets the exit code. It uses the first installed browser of Edge, Chrome and Firefox; select one with `-Browser firefox` or use every installed one with `-Browser all`. New `*-tests.html` pages are found automatically.
+- The script serves the repository on `http://localhost` and the test page sends its results back to it. Pages opened directly from disk (`file://`) cannot use `fetch` on local files and report errors outside of a test function only as "Script error."
+- The source files are tested by default. Use `run-tests.cmd -Build` or add `?build` to the page URL to test the minified build files.
+- The API is a small subset of `node:test` and `node:assert`: `describe()`, `test()`, `test.todo()` and `assert` with `deepEqual`, `equal`, `notEqual`, `ok` and `throws`. Test functions can be async.
+- Tests that need the DOM should use the `container` element passed to the test function (`test("name", ({ container }) => { ... })`). It is attached to the document and removed after the test.
+- Events dispatched by a test are not real user input: they do not cause effects like `:hover` or moving the focus with Tab.
+
+The `test/performance*.html` pages are benchmarks, not tests.
 
 ## Architecture
 
