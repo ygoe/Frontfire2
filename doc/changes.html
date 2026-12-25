@@ -88,6 +88,13 @@
 			<li><a href="frontfire-core.html#frontfire"><code>Frontfire.frontfire</code></a> and <a href="frontfire-core.html#autostart"><code>Frontfire.autostart</code></a> raised an error when the selected nodes contain the document, the window or a text node; such nodes are now handled or skipped</li>
 			<li>Pressing the Escape key in an open dropdown of a <a href="frontfire-ui-timepicker.html">TimePicker</a>, <a href="frontfire-ui-selectable.html#select-element">Selectable dropdown</a> or <a href="frontfire-ui-menu.html">Menu</a> submenu also closed a surrounding <a href="frontfire-ui-modal.html">modal</a></li>
 			<li><a href="frontfire-core.html#forwardUIEvents"><code>Frontfire.forwardUIEvents</code></a>: Bubbling event handlers on common ancestors of the source and target elements received each event twice; this affected the replacement elements of TimePicker, Selectable dropdown, toggle button and toggle switch</li>
+			<li><a href="frontfire-core.html#off"><code>Frontfire.off</code></a> without a specific handler skipped every other matching handler, and did not remove any handlers for the capture phase if only classes were specified (like <code>&gt;.class</code>)</li>
+			<li><a href="frontfire-core.html#trigger"><code>Frontfire.trigger</code></a> with event classes skipped some handlers that were added with <a href="frontfire-core.html#once"><code>once</code></a></li>
+			<li><a href="frontfire-core.html#getEventListeners"><code>Frontfire.getEventListeners</code></a> and <a href="frontfire-core.html#hasEventListeners"><code>Frontfire.hasEventListeners</code></a> raised an error for handlers of the capture phase and did not find anything when filtering by multiple types</li>
+			<li><a href="frontfire-core.html#frontfire"><code>Frontfire.frontfire</code></a> and <a href="frontfire-core.html#autostart"><code>Frontfire.autostart</code></a> applied plugins twice to selected nodes that are also descendants of other selected nodes</li>
+			<li>Unicode escape sequences above FFFF in the <a href="frontfire-ui-options.html#data-opt-value"><code>data-opt</code></a> attribute resulted in a wrong character</li>
+			<li><a href="frontfire-ui-draggable.html">Draggable</a> plugin: Event handlers for the window were not removed after dragging</li>
+			<li><a href="frontfire-ui-dropdown.html">Dropdown</a> plugin: An event handler for the document was not removed when closing the dropdown immediately after opening it</li>
 		</ul>
 		<h3 class="no-toc">Breaking changes</h3>
 		<ul>
@@ -102,6 +109,8 @@
 			<li><a href="frontfire-core.html#clone"><code>Frontfire.clone</code></a>: Handles content of template elements conveniently</li>
 			<li><a href="frontfire-ui-gallery.html#last-row-size">Gallery</a> plugin: Improved last row size handling</li>
 			<li>Renamed <code>Frontfire.sleep</code> to <a href="frontfire-core.html#delay"><code>Frontfire.delay</code></a>, old name kept as alias</li>
+			<li><a href="frontfire-core.html#autostart"><code>Frontfire.autostart</code></a> and <a href="frontfire-core.html#frontfire"><code>Frontfire.frontfire</code></a> apply plugins with more specific selectors first instead of last. This corrects the height of a <a href="frontfire-ui-carousel.html">carousel</a> with auto-height text fields.</li>
+			<li><a href="frontfire-ui-options.html#options-param">Plugin options</a> that are passed with the value undefined no longer override default values and data attributes</li>
 			<li>A CSS selector in <a href="frontfire-core.html#where"><code>Frontfire.where</code></a> and <a href="frontfire-core.html#matches"><code>Frontfire.matches</code></a> no longer raises an error for nodes that are no Elements, like text nodes; those nodes never match</li>
 		</ul>
 

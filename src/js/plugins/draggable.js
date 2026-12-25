@@ -235,7 +235,9 @@ function draggable(options) {
 				dragging = false;
 				pointerId = undefined;
 				opt.dragClass && elem.F.classList.remove(opt.dragClass);
-				F(window).off(">" + draggableEventClass);
+				// Other elements may be dragged at the same time, so only remove the own handlers
+				F(window).off(">pointermove", onMove);
+				F(window).off(">pointerup >pointercancel", onEnd);
 
 				if (wasDragging) {
 					elem.releasePointerCapture(event.pointerId);

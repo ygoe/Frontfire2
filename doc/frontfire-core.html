@@ -2942,6 +2942,7 @@ div.F.frontfire();
 					converters is an object that specifies a conversion function for each special data attribute.
 					Such a conversion function maps the data attribute string value to the desired option value.
 					Finally, the params are the options that are passed to the plugin function, if any.
+					Options with the value undefined are ignored and do not override other values.
 				</p>
 				<p>
 					See the <a href="#registerPlugin">registerPlugin()</a> method for an example of this method.
@@ -3000,6 +3001,7 @@ div.F.frontfire();
 						<code>selectors</code>:
 						An array of CSS selectors for the autostart function.
 						The plugin will be applied on all elements that match any of these selectors in the <a href="#autostart">autostart()</a> or <a href="#frontfire">frontfire()</a> methods.
+						Plugins with more specific selectors are applied first: selectors with an element name and a CSS class, then those with only a CSS class, and finally those without a CSS class.
 						If the initial application of the plugins on the document has already run, the plugin will be applied upon registration.
 					</li>
 				</ul>

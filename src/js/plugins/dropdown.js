@@ -3,6 +3,9 @@
 const dropdownContainerClass = "ff-dropdown-container";
 const dropdownBackgroundClass = "ff-dropdown-background";
 
+// The number of dropdowns opened so far.
+let dropdownCount = 0;
+
 // Defines default options for the dropdown plugin.
 let dropdownDefaults = {
 	// The target element to place the dropdown at, as Node or CSS selector.
@@ -381,15 +384,23 @@ function createDropdown(options) {
 	container.classList.add("open");
 	opt._background?.classList.add("open");
 
+	// Several dropdowns can be open at the same time, so that each one needs its own event class to
+	// remove only its own handlers. It is stored for the container because the options of the
+	// element are replaced when trying to open it again.
+	let eventClass = ".dropdown-" + ++dropdownCount;
+	F.internalData.set(container, "dropdown-event-class", eventClass);
+
 	// Auto-close the dropdown when clicking outside of it
-	if (opt.autoClose === undefined || opt.autoClose) {
+	if (opt.autoClose) {
 		setTimeout(() => {
+			if (!container.classList.contains("open")) return;   // Already closed again
+
 			// Close on pointerdown instead of click because it's more targeted. A click event is
 			// also triggered when the mouse button was pressed inside the dropdown and released
 			// outside of it. This is considered "expected behaviour" of the click event.
 			// Also listen for the event in the capture phase (>) so that click target event
 			// handlers that cancel the event cannot prevent the dropdown from closing.
-			document.F.on(">pointerdown.dropdown-close", event => {
+			document.F.on(">pointerdown" + eventClass, event => {
 				// Don't close the dropdown when clicking inside of it
 				if (!F.findEventTarget(event, container))
 					tryClose();
@@ -397,12 +408,12 @@ function createDropdown(options) {
 		}, 20);
 	}
 
-	if (opt.closeOnResize === undefined || opt.closeOnResize) {
-		F(window).on("resize.dropdown", tryClose);
+	if (opt.closeOnResize) {
+		F(window).on("resize" + eventClass, tryClose);
 	}
 
-	if (opt.closeOnHide === undefined || opt.closeOnHide) {
-		document.F.on("visibilitychange.dropdown", () => {
+	if (opt.closeOnHide) {
+		document.F.on("visibilitychange" + eventClass, () => {
 			if (document.hidden)
 				tryClose();
 		});
@@ -442,9 +453,6 @@ function closeDropdown() {
 	if (!container?.classList.contains(dropdownContainerClass)) return this;   // Dropdown is not open
 	let opt = F.loadOptions("dropdown", element);
 
-	if (opt.autoClose === undefined || opt.autoClose) {
-		document.F.off(">pointerdown.dropdown-close");
-	}
 	container.classList.remove("open");
 	container.classList.add("closed");
 	opt._background?.classList.remove("open");
@@ -456,8 +464,8 @@ function closeDropdown() {
 		opt._background?.remove();
 		element.F.trigger("closed", { bubbles: true });
 	});
-	F(window).off("resize.dropdown");
-	document.F.off("visibilitychange.dropdown");
+	let eventClass = F.internalData.get(container, "dropdown-event-class");
+	F([document, window]).off(eventClass);
 
 	element.F.trigger("close", { bubbles: true });
 	return this;

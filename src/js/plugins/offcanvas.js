@@ -5,6 +5,9 @@ const offCanvasClass = "ff-off-canvas";
 const offCanvasOpeningClass = "opening";
 const offCanvasClosingClass = "closing";
 
+// The number of off-canvas panels opened so far.
+let offCanvasCount = 0;
+
 // Defines default options for the off-canvas plugin.
 let offCanvasDefaults = {
 	// Indicates whether the user can close the off-canvas panel by clicking anywhere outside of it or pressing the Escape key.
@@ -50,6 +53,8 @@ function offCanvas(options) {
 		opt = F.initOptions("offCanvas", container, {}, options);
 	else
 		opt = F.loadOptions("offCanvas", container);
+	// Another panel may still be open, so only the own handlers must be removed when closing
+	opt._eventClass = offCanvasEventClass + "-" + ++offCanvasCount;
 
 	container.F.trigger("opening");
 
@@ -71,7 +76,7 @@ function offCanvas(options) {
 	}
 
 	if (opt.closeOnResize) {
-		F(window).on("resize" + offCanvasEventClass, () => {
+		F(window).on("resize" + opt._eventClass, () => {
 			closeOffCanvas.call(this);
 		});
 	}
@@ -129,7 +134,7 @@ function offCanvas(options) {
 	F.preventScrolling();
 
 	// Prevent moving the focus out of the offCanvas
-	document.F.on("focusin" + offCanvasEventClass, event => {
+	document.F.on("focusin" + opt._eventClass, event => {
 		if (!event.target.F.parents.contains(container)) {
 			// The focused element's ancestors do not include the offCanvas, so the focus went out
 			// of the offCanvas. Bring it back.
@@ -141,14 +146,14 @@ function offCanvas(options) {
 
 	// Close on pressing the Escape key or clicking outside the offCanvas
 	if (opt.cancelable) {
-		document.F.on("keydown" + offCanvasEventClass, event => {
+		document.F.on("keydown" + opt._eventClass, event => {
 			if (event.key === "Escape") {
 				event.preventDefault();
 				closeOffCanvas.call(this);
 			}
 		});
 
-		document.F.on("pointerdown" + offCanvasEventClass, event => {
+		document.F.on("pointerdown" + opt._eventClass, event => {
 			if (event.button === 0) {
 				if (opt.noClose) {
 					// Let's see if the event went through an element that matches the no-close selector
@@ -158,7 +163,7 @@ function offCanvas(options) {
 				closeOffCanvas.call(this);
 			}
 		});
-		container.F.on("pointerdown" + offCanvasEventClass, event => {
+		container.F.on("pointerdown" + opt._eventClass, event => {
 			// Don't close the off-canvas when clicking inside of it
 			event.stopImmediatePropagation();
 		});
@@ -192,11 +197,7 @@ function closeOffCanvas() {
 	opt._anim2.reverse();
 
 	F.preventScrolling(false);
-	document.F.off("focusin" + offCanvasEventClass);
-	document.F.off("keydown" + offCanvasEventClass);
-	document.F.off("pointerdown" + offCanvasEventClass);
-	F(window).off("resize" + offCanvasEventClass);
-	container.F.off("pointerdown" + offCanvasEventClass);
+	F([document, window, container]).off(opt._eventClass);
 	if (opt.dimBackground)
 		F.undimBackground();
 	opt._anim.finished.then(() => {

@@ -2613,14 +2613,14 @@
 
 			this.forEach(node => {
 				let types;
-				if (type !== "") {
+				if (type !== "" && type !== ">") {
 					// Event type is specified
 					types = [type];
 				}
 				else {
-					// Find all registered event types
+					// Find all registered event types, or only those for the capture phase
 					types = getNodeDataKeys(node)
-						.filter(k => k.startsWith("event."))
+						.filter(k => k.startsWith("event." + type))
 						.map(k => k.substring(6));
 				}
 
@@ -2642,10 +2642,11 @@
 						}
 						else {
 							// Remove all handlers with matching classes (if specified)
-							handlers.forEach((entry, i) => {
+							// (iterates over a copy because the array is modified)
+							[...handlers].forEach(entry => {
 								if (classList.every(c => entry.classList.includes(c))) {
 									node.removeEventListener(type, entry.realHandler, options);
-									handlers.splice(i, 1);
+									handlers.splice(handlers.indexOf(entry), 1);
 								}
 							});
 							if (handlers.length === 0)
@@ -2717,22 +2718,15 @@
 			types.forEach(type => {
 				let handlers = getNodeData(node, "event." + type, []);
 				handlers.forEach(handler => {
-					if (filter.length > 0) {
-						for (let i = 0; i < filter.length; i++) {
-							if (filter[i].type && type !== filter[i].type ||
-								filter[i].classList.some(c => !handler.classList.includes(c))) {
-								// Filter condition not met, don't add this one to the results
-								return;
-							}
-						}
-					}
+					let isMatch = filter.length === 0 || filter.some(f =>
+						(f.type === "" || f.type === type || f.type === ">" && type.startsWith(">")) &&
+						f.classList.every(c => handler.classList.includes(c)));
+					if (!isMatch) return;
 
 					let plainType = type;
 					let capture = plainType.startsWith(">");
-					if (capture) {
+					if (capture)
 						plainType = plainType.substring(1);
-						options.capture = true;
-					}
 
 					result.push(Object.assign({ node, type: plainType, capture }, handler));
 				});
@@ -2837,8 +2831,10 @@
 						}
 						newEvent.currentTarget = node;
 						newEvent.target = node;
-						handlers.forEach(entry => {
-							if (classList.every(c => entry.classList.includes(c))) {
+						// Called handlers can remove themselves (always with once) or other handlers
+						[...handlers].forEach(entry => {
+							if (handlers.includes(entry) &&
+								classList.every(c => entry.classList.includes(c))) {
 								entry.realHandler(newEvent);
 							}
 						});
@@ -2933,7 +2929,7 @@
 	// targetElement: The element to trigger the event for.
 	Frontfire_prototype.forwardEvent = function (eventName, targetElement) {
 		let source = this.first;
-		if (!source) return;   // Nothing to do
+		if (!source) return this;   // Nothing to do
 		if (targetElement instanceof ArrayList)
 			targetElement = targetElement.first;
 
@@ -2944,7 +2940,8 @@
 			sourceF.on(sourceEventName, event => {
 				let targetElementWeakRefs = getNodeData(source, dataKey);
 				if (targetElementWeakRefs) {
-					targetElementWeakRefs.forEach(weakRef => {
+					// Iterate over a copy because removeNodeData modifies the array
+					[...targetElementWeakRefs].forEach(weakRef => {
 						let targetElement = weakRef.deref();
 						if (targetElement)
 							new Frontfire(targetElement).trigger(eventName)
@@ -2957,6 +2954,7 @@
 
 		let weakRef = new WeakRef(targetElement);
 		addNodeData(source, dataKey, weakRef);
+		return this;   // Support chaining
 	};
 
 	// Forgets an event forwarding set up with the forwardEvent() method.
@@ -2965,14 +2963,15 @@
 	// targetElement: The element to previously trigger the event for.
 	Frontfire_prototype.unforwardEvent = function (eventName, targetElement) {
 		let source = this.first;
-		if (!source) return;   // Nothing to do
+		if (!source) return this;   // Nothing to do
 		if (targetElement instanceof ArrayList)
 			targetElement = targetElement.first;
 
 		let dataKey = "forwardEvent." + eventName;
 		let targetElementWeakRefs = getNodeData(source, dataKey);
 		if (targetElementWeakRefs) {
-			targetElementWeakRefs.forEach(weakRef => {
+			// Iterate over a copy because removeNodeData modifies the array
+			[...targetElementWeakRefs].forEach(weakRef => {
 				let currentTargetElement = weakRef.deref();
 				// Remove the specified element, and all garbage-collected elements as well
 				if (!currentTargetElement ||
@@ -2981,6 +2980,7 @@
 				}
 			});
 		}
+		return this;   // Support chaining
 	};
 
 	// Extra time to wait after the declared transition duration has passed, when the browser reports
@@ -3735,7 +3735,7 @@
 			// - Selectors with a CSS class ("." at beginning, index is 0)
 			// - Selectors without a CSS class (no ".", index is -1)
 			if (!autostartPluginsSorted) {
-				autostartPlugins.L.sortBy(x => x[0].indexOf("."));
+				autostartPlugins.L.sortByDescending(x => x[0].indexOf("."));
 				autostartPluginsSorted = true;
 			}
 			plugins = autostartPlugins;
@@ -3747,8 +3747,8 @@
 			if (methodName in Frontfire_prototype) {
 				// Find all descendants of the selected nodes
 				let targets = instance.querySelectorAll(selector);
-				// Add the selected nodes that match themselves
-				targets.addRange(instance.where(selector));
+				// Add the selected nodes that match themselves, unless they are also descendants
+				targets = targets.union(instance.where(selector));
 				// Remove no-frontfire and template targets if in autostart mode
 				if (isAutostart)
 					targets = targets.where(n =>
@@ -3780,7 +3780,7 @@
 	// pluginName: The plugin name.
 	// elem: The element to find data attributes in. Options are stored here, too.
 	// converters: An object that specifies a conversion function for each special data attribute.
-	// params: The options passed to the plugin function.
+	// params: The options passed to the plugin function. Undefined values are ignored.
 	Frontfire.initOptions = function (pluginName, elem, converters, params) {
 		params = params || {};
 
@@ -3805,8 +3805,11 @@
 			}
 		}
 
-		// Finally overwrite with params
-		object_assign(opts, params);
+		// Finally overwrite with params, where undefined means that the option is not set
+		for (let key in params) {
+			if (params[key] !== undefined)
+				opts[key] = params[key];
+		}
 
 		// Keep options in DOM element's data
 		setNodeData(elem, "ff-" + pluginName + "-options", opts);
@@ -3899,20 +3902,21 @@
 				case "x":
 					let more = attr.substring(pos + 1, pos + 10);
 					let match;
-					if (match = more.match(/^x([0-9A-Za-z]{2})/)) {
+					if (match = more.match(/^x([0-9A-Fa-f]{2})/)) {
 						skip = 4;
 					}
-					else if (match = more.match(/^u([0-9A-Za-z]{4})/)) {
+					else if (match = more.match(/^u([0-9A-Fa-f]{4})/)) {
 						skip = 6;
 					}
-					else if (match = more.match(/^u\{([0-9A-Za-z]{1,6})\}/)) {
+					else if (match = more.match(/^u\{((?:10|0?[0-9A-Fa-f])?[0-9A-Fa-f]{1,4})\}/)) {
+						// The pattern ends at 10FFFF, the highest code point
 						skip = 4 + match[1].length;
 					}
 					else {
 						warn();
 						return next;
 					}
-					return String.fromCharCode(parseInt(match[1], 16));
+					return String.fromCodePoint(parseInt(match[1], 16));
 				default:
 					warn();
 					return next;
