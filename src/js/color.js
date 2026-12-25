@@ -50,7 +50,10 @@
 				return;
 			}
 
-			this.format = value.match(/^rgba?\(/) ? "CSS" : "HTML";
+			this.format =
+				value.match(/^\s*rgba?\(/i) ? "CSS" :
+				value.match(/^\s*hsla?\(/i) ? "CSSHSL" :
+				"HTML";
 
 			// Add "#" prefix if missing and the data is otherwise looking good (3/4/6/8 hex digits)
 			if (value.match(/^\s*[0-9A-Fa-f]{3}([0-9A-Fa-f]|[0-9A-Fa-f]{3}([0-9A-Fa-f]{2})?)?\s*$/))
@@ -146,6 +149,8 @@
 				return this.toIntARGB() + "";
 			case "HTML":
 				return this.toHTML();
+			case "CSSHSL":
+				return this.toCSSHSL();
 			case "CSS":
 			default:
 				return this.toCSS();
@@ -165,22 +170,21 @@
 
 	// Formats a color object into a CSS hsl() string.
 	Color_prototype.toCSSHSL = function (spaceSeparated) {
-		if (this.h === undefined)
-			this.updateHSL();
+		// Formatting must not add HSL data to the color because it would have to be kept updated then
+		let {h, s, l} = this.h === undefined ? new Color(this).updateHSL() : this;
 		if (spaceSeparated)
-			return "hsl(" + round(this.h) + " " + round(this.s * 100) + "% " + round(this.l * 100) + "%" +
+			return "hsl(" + round(h) + " " + round(s * 100) + "% " + round(l * 100) + "%" +
 				(this.a === undefined || this.a === 1 ? "" : " / " + round(this.a, 3)) +
 				")";
 		if (this.a === undefined || this.a === 1)
-			return "hsl(" + round(this.h) + ", " + round(this.s * 100) + "%, " + round(this.l * 100) + "%)";
-		return "hsl(" + round(this.h) + ", " + round(this.s * 100) + "%, " + round(this.l * 100) + "%, " + round(this.a, 3) + ")";
+			return "hsl(" + round(h) + ", " + round(s * 100) + "%, " + round(l * 100) + "%)";
+		return "hsl(" + round(h) + ", " + round(s * 100) + "%, " + round(l * 100) + "%, " + round(this.a, 3) + ")";
 	};
 
 	// Formats a color object into an HTML hexadecimal string.
 	Color_prototype.toHTML = function () {
 		function conv(number) {
-			return (number < 16 ? "0" : "") +
-				round(clamp255(number)).toString(16).toLowerCase();
+			return round(clamp255(number)).toString(16).padStart(2, "0");
 		}
 
 		let str = "#" + conv(this.r) + conv(this.g) + conv(this.b);
@@ -198,11 +202,12 @@
 			round(clamp255(this.b));
 	};
 
-	// Converts a color object into an array with [r, g, b, a].
+	// Converts a color object into an array with [r, g, b, a]. The alpha value is in the range of 0
+	// to 1, like in CSS and the constructor, and is only included if the color is not opaque (1).
 	Color_prototype.toArray = function () {
 		let arr = [this.r, this.g, this.b];
 		if (this.a !== undefined && this.a !== 1)
-			arr.push[this.a * 255];
+			arr.push(this.a);
 		return arr;
 	};
 
@@ -284,6 +289,8 @@
 		});
 		if (includeAlpha)
 			color.a = round(color.a + (other.a - color.a) * ratio, 3);
+		else
+			delete color.a;
 		if (isHSL)
 			color.updateHSL();
 		return color;
@@ -293,8 +300,7 @@
 	// The H value is blended on the short or long path around the circle, S/L/A values are blended normally.
 	Color_prototype.blendWithHSL = Color_prototype.blendByHueWith = function (other, ratio, includeAlpha, largeArc) {
 		let color = new Color(this);
-		if (!(other instanceof Color))
-			other = new Color(other);
+		other = new Color(other);   // Also make a copy because it is modified below
 		if (color.h === undefined)
 			color.updateHSL();
 		if (other.h === undefined)
@@ -350,6 +356,8 @@
 		if (includeAlpha)
 			color.a = round(color.a + (other.a - color.a) * ratio, 3);
 		color.updateRGB();
+		if (!includeAlpha)
+			delete color.a;
 		return color;
 	};
 
@@ -472,10 +480,9 @@
 			color.updateHSL();
 		if (color.h === undefined || isNaN(color.h))
 			return null;
-		language = language || document.documentElement.lang;
-		if (!(language in colorNames))
-			language = "en";
-		let names = colorNames[language];
+		language = (language || document.documentElement.lang).toLowerCase();
+		// The regional variants of English only contain the names that are different
+		let names = Object.assign({}, colorNames.en, colorNames[language]);
 		if (color.a < 0.02)
 			return names.transparent;
 		// Normalise values for development with a color tool

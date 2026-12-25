@@ -78,6 +78,47 @@ describe("Collection management", () => {
 	});
 });
 
+describe("Node selection", () => {
+	test("queryFocusable", ({ container }) => {
+		container.innerHTML = `
+			<button id="button">x</button>
+			<button disabled>x</button>
+			<button style="visibility: hidden;">x</button>
+			<input id="input">
+			<input style="display: none;">
+			<fieldset disabled><input></fieldset>
+			<fieldset><select id="select"></select></fieldset>
+			<a id="link" href="#">x</a>
+			<span>x</span>`;
+		let ids = F(container).queryFocusable().toArray().map(n => n.id);
+		assert.deepEqual(ids, ["button", "input", "select", "link"]);
+	});
+
+	test("queryFocusable with tabindex and other focusable elements", ({ container }) => {
+		container.innerHTML = `
+			<div id="tabindex" tabindex="0">x</div>
+			<div tabindex="-1">x</div>
+			<button tabindex="-1">x</button>
+			<a href="#" tabindex="-1">x</a>
+			<a>x</a>
+			<a id="anchor" tabindex="0">x</a>
+			<div id="editable" contenteditable="true">x</div>
+			<div contenteditable="false">x</div>
+			<iframe id="iframe"></iframe>`;
+		let ids = F(container).queryFocusable().toArray().map(n => n.id);
+		assert.deepEqual(ids, ["tabindex", "anchor", "editable", "iframe"]);
+	});
+
+	test("queryFocusable with image maps", ({ container }) => {
+		container.innerHTML = `
+			<img usemap="#test-map" alt="x" style="display: block; width: 20px; height: 20px;">
+			<map name="test-map"><area id="used" href="#" shape="default" alt="x"></map>
+			<map name="unused-map"><area id="unused" href="#" shape="default" alt="x"></map>`;
+		let ids = F(container).queryFocusable().toArray().map(n => n.id);
+		assert.deepEqual(ids, ["used"]);
+	});
+});
+
 describe("DOM manipulation", () => {
 	// Creates a div element with the specified content.
 	function createDiv(container, html) {

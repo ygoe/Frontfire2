@@ -92,6 +92,14 @@
 			<li><a href="frontfire-core.html#trigger"><code>Frontfire.trigger</code></a> with event classes skipped some handlers that were added with <a href="frontfire-core.html#once"><code>once</code></a></li>
 			<li><a href="frontfire-core.html#getEventListeners"><code>Frontfire.getEventListeners</code></a> and <a href="frontfire-core.html#hasEventListeners"><code>Frontfire.hasEventListeners</code></a> raised an error for handlers of the capture phase and did not find anything when filtering by multiple types</li>
 			<li><a href="frontfire-core.html#frontfire"><code>Frontfire.frontfire</code></a> and <a href="frontfire-core.html#autostart"><code>Frontfire.autostart</code></a> applied plugins twice to selected nodes that are also descendants of other selected nodes</li>
+			<li><a href="frontfire-core.html#queryFocusable"><code>Frontfire.queryFocusable</code></a> raised an error for enabled form controls and image maps when using the separate JavaScript files; this affected opening a <a href="frontfire-ui-modal.html">modal</a> or <a href="frontfire-ui-offcanvas.html">off-canvas</a> panel with such elements</li>
+			<li><a href="frontfire-core.html#queryFocusable"><code>Frontfire.queryFocusable</code></a> did not find elements that are only focusable through their <code>tabindex</code> or <code>contenteditable</code> attribute, or <code data-lang="html">&lt;iframe&gt;</code> elements, and included elements with a negative <code>tabindex</code></li>
+			<li><a href="color.html#toArray"><code>Color.toArray</code></a> did not include the alpha value, and its range from 0 to 1 is now documented</li>
+			<li><a href="color.html#toString"><code>Color.toString</code></a> returned the HTML instead of the CSS hsl() format for colours that were parsed from that format</li>
+			<li><a href="color.html#blendWith"><code>Color.blendWith</code></a> and <a href="color.html#blendWithHSL"><code>Color.blendWithHSL</code></a> did not unset the alpha value if it was not included, unlike documented</li>
+			<li><a href="color.html#blendWithHSL"><code>Color.blendWithHSL</code></a> modified the other colour</li>
+			<li><a href="color.html#toHTML"><code>Color.toHTML</code></a> returned an invalid value with too many digits for some alpha values</li>
+			<li><a href="color.html#description"><code>Color.description</code></a> did not support the documented languages en-CA and en-US</li>
 			<li>Unicode escape sequences above FFFF in the <a href="frontfire-ui-options.html#data-opt-value"><code>data-opt</code></a> attribute resulted in a wrong character</li>
 			<li><a href="frontfire-ui-draggable.html">Draggable</a> plugin: Event handlers for the window were not removed after dragging</li>
 			<li><a href="frontfire-ui-dropdown.html">Dropdown</a> plugin: An event handler for the document was not removed when closing the dropdown immediately after opening it</li>

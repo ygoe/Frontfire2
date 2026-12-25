@@ -29,8 +29,10 @@ Tests run in a real browser, without any dependencies. Each suite in [test/](tes
 
 - [test/run-tests.cmd](test/run-tests.cmd) runs all suites in a headless browser and sets the exit code. It uses the first installed browser of Edge, Chrome and Firefox; select one with `-Browser firefox` or use every installed one with `-Browser all`. New `*-tests.html` pages are found automatically.
 - The script serves the repository on `http://localhost` and the test page sends its results back to it. Pages opened directly from disk (`file://`) cannot use `fetch` on local files and report errors outside of a test function only as "Script error."
-- The source files are tested by default. Use `run-tests.cmd -Build` or add `?build` to the page URL to test the minified build files.
-- The API is a small subset of `node:test` and `node:assert`: `describe()`, `test()`, `test.todo()` and `assert` with `deepEqual`, `equal`, `notEqual`, `ok` and `throws`. Test functions can be async.
+- The source files are tested by default. Use `run-tests.cmd -Min` or add `?min` to the page URL to test the minified files.
+- Use `-SingleFile` or `?singlefile` to test the `*-singlefile` bundles, also combined with `-Min` or `&min`. These bundles do not use the strict mode, so assignments to undeclared variables raise no error there. The runner reports global variables that were created during the tests instead.
+- The UI plugins are always tested from a build bundle (`src/js/build/frontfire-ui-complete.js` by default), because browsers cannot load the source modules directly. Make sure that Mini Web Compiler has updated it after changing a plugin.
+- The API is a small subset of `node:test` and `node:assert`: `describe()`, `test()` and `assert` with `deepEqual`, `equal`, `notEqual`, `ok` and `throws`. Test functions can be async.
 - Tests that need the DOM should use the `container` element passed to the test function (`test("name", ({ container }) => { ... })`). It is attached to the document and removed after the test.
 - Events dispatched by a test are not real user input: they do not cause effects like `:hover` or moving the focus with Tab.
 

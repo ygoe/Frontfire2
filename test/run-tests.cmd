@@ -1,7 +1,7 @@
 <# :
 @echo off & setlocal & set __args=%* & set "__file=%~f0" & %SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -Command Invoke-Expression ('. { ' + (Get-Content -LiteralPath ""%~f0"" -Raw) + ' }' + $env:__args)
 @exit /b %ERRORLEVEL%
-#> param([string]$Browser, [switch]$Build)
+#> param([string]$Browser, [switch]$Min, [switch]$SingleFile)
 # Runs all test pages of this directory in a headless browser and reports the results.
 # The exit code is 0 if all tests have passed.
 #
@@ -9,7 +9,8 @@
 #
 # -Browser: The browser to use: edge, chrome, firefox, or all for every installed one of them.
 #   The default is the first installed browser in this order.
-# -Build: Tests the minified build files instead of the source files.
+# -Min: Tests the minified files instead of the source files.
+# -SingleFile: Tests the bundles that include all dependencies. Can be combined with -Min.
 
 $pageTimeoutMs = 60000
 
@@ -137,7 +138,8 @@ function Wait-Result($listener, $reportId) {
 function Test-Page($listener, $browserName, $browserPath, $page) {
 	$reportId = [Guid]::NewGuid().ToString()
 	$url = "$($listener.Prefixes)test/$($page.Name)?report=$reportId"
-	if ($Build) { $url += "&build" }
+	if ($Min) { $url += "&min" }
+	if ($SingleFile) { $url += "&singlefile" }
 	$profileDir = Join-Path $env:TEMP "frontfire-tests-$reportId"
 	try {
 		Start-Browser $browserName $browserPath $url $profileDir
@@ -162,7 +164,7 @@ function Test-Page($listener, $browserName, $browserPath, $page) {
 
 # A ValidateSet attribute would print the entire script and return the exit code 0
 if ($args -or ($Browser -and $Browser -ne "all" -and !$browserFiles.Contains($Browser))) {
-	Write-Host "Usage: run-tests.cmd [-Browser edge|chrome|firefox|all] [-Build]" -ForegroundColor Red
+	Write-Host "Usage: run-tests.cmd [-Browser edge|chrome|firefox|all] [-Min] [-SingleFile]" -ForegroundColor Red
 	exit 1
 }
 

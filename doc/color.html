@@ -74,11 +74,11 @@ c.toCSSHSL()
 → "hsl(0, 100%, 50%)"
 // Blend with other colour
 c = c.blendWith("blue", 0.75)
-→ Color { r: 128, g: 0, b: 255 } ("purple") /**#8000ff**/
+→ Color { r: 64, g: 0, b: 192 } ("dark purple") /**#4000c0**/
 c.description()
-→ "purple"
+→ "dark purple"
 c.description("de")
-→ "lila"
+→ "dunkellila"
 // Find a contrast foreground colour
 c.isDark()
 → true
@@ -86,10 +86,10 @@ c.text()
 → Color { r: 255, g: 255, b: 255 } ("white") /**#ffffff**/
 // Lighten up a bit
 c = c.lighten(0.5)
-→ Color { r: 192, g: 128, b: 255 } ("light purple") /**#c080ff**/
+→ Color { r: 149, g: 96, b: 255 } ("purple") /**#9560ff**/
 // Convert to grey
 c.gray()
-→ Color { r: 192, g: 192, b: 192 } ("silver") /**#c0c0c0**/
+→ Color { r: 129, g: 129, b: 129 } ("grey") /**#818181**/
 </div>
 			<h3>Where?</h3>
 			<p>
@@ -274,8 +274,8 @@ c.gray()
 				</ul>
 				<p>
 					Calculates the HSL components (<a href="#h"><code>h</code></a>, <a href="#s"><code>s</code></a>, <a href="#l"><code>l</code></a>) from the RGB components (<a href="#r"><code>r</code></a>, <a href="#g"><code>g</code></a>, <a href="#b"><code>b</code></a>) in the color object.
-					After changing any of the HSL properties, the RGB properties are not updated automatically.
-					Then this method needs to be called to update the RGB properties to match the HSL colour.
+					After changing any of the RGB properties, the HSL properties are not updated automatically.
+					Then this method needs to be called to update the HSL properties to match the RGB colour.
 				</p>
 				<p>
 					<strong>Note:</strong><br>
@@ -296,8 +296,8 @@ c.gray()
 				</ul>
 				<p>
 					Calculates the RGB components (<a href="#r"><code>r</code></a>, <a href="#g"><code>g</code></a>, <a href="#b"><code>b</code></a>) from the HSL components (<a href="#h"><code>h</code></a>, <a href="#s"><code>s</code></a>, <a href="#l"><code>l</code></a>) in the color object.
-					After changing any of the RGB properties, the HSL properties are not updated automatically.
-					Then this method needs to be called to update the HSL properties to match the RGB colour.
+					After changing any of the HSL properties, the RGB properties are not updated automatically.
+					Then this method needs to be called to update the RGB properties to match the HSL colour.
 				</p>
 				<p>
 					<strong>Note:</strong><br>
@@ -325,11 +325,12 @@ c.gray()
 				</ul>
 				<p>
 					Converts a color object into an array with [r, g, b, a].
+					The alpha value is in the range of 0 to 1, like in CSS, and is only included if the colour is not opaque.
 				</p>
 <div class="code">new Color("#ff0000").toArray()
 → [255, 0, 0]
 new Color("hsl(120, 100%, 50%, 0.5)").toArray()
-→ [0, 255, 0, 128]
+→ [0, 255, 0, 0.5]
 </div>
 				<p class="see-also">
 					See also: <a href="#toString">Color.toString()</a>, <a href="#toCSS">Color.toCSS()</a>, <a href="#toCSSHSL">Color.toCSSHSL()</a>, <a href="#toHTML">Color.toHTML()</a>, <a href="#toIntARGB">Color.toIntARGB()</a>
@@ -399,7 +400,7 @@ new Color("hsl(120, 100%, 50%, 0.5)").toHTML()
 					Converts a color object into an integer number like 0xAARRGGBB.
 				</p>
 <div class="code">new Color("#ff0000").toIntARGB()
-→ 0xff0000
+→ 0xffff0000
 new Color("hsl(120, 100%, 50%, 0.5)").toIntARGB()
 → 0x8000ff00
 </div>

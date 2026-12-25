@@ -178,10 +178,26 @@ describe("Item retrieval methods", () => {
 		check([1, 4, 2], a => a.L.max(i => -i), -1, "with selector");
 	});
 
+	test("maxBy", () => {
+		check([], a => a.L.maxBy(i => i), undefined, "empty array");
+		let items = [{x: 1}, {x: 4, first: true}, {x: 4}, {x: 2}];
+		check(items, a => a.L.maxBy(i => i.x), items[1], "first item with the maximum value");
+		check(items, a => a.L.maxBy(i => -i.x), items[0], "negative values");
+		check(["b", "c", "a"], a => a.L.maxBy(i => i), "c", "string values");
+	});
+
 	test("min", () => {
 		check([], a => a.L.min(), undefined, "empty array");
 		check([1, 4, 2], a => a.L.min(), 1, "without selector");
 		check([1, 4, 2], a => a.L.min(i => -i), -4, "with selector");
+	});
+
+	test("minBy", () => {
+		check([], a => a.L.minBy(i => i), undefined, "empty array");
+		let items = [{x: 4}, {x: 1, first: true}, {x: 1}, {x: 2}];
+		check(items, a => a.L.minBy(i => i.x), items[1], "first item with the minimum value");
+		check(items, a => a.L.minBy(i => -i.x), items[0], "negative values");
+		check(["b", "c", "a"], a => a.L.minBy(i => i), "a", "string values");
 	});
 
 	test("sum", () => {
@@ -341,6 +357,23 @@ describe("Manipulation methods", () => {
 	test("sortByDescending", () => {
 		check([], a => a.L.sortByDescending(x => x), "this", [], "empty array");
 		check([1, 3, 14, -2], a => a.L.sortByDescending(x => x), "this", [14, 3, 1, -2], "non-empty array");
+	});
+
+	test("sortByDescendingUseLocale", () => {
+		check([], a => a.L.sortByDescendingUseLocale(x => x), "this", [], "empty array");
+		check(["a", "\u00e9", "B", "z"], a => a.L.sortByDescendingUseLocale(x => x), "this", ["z", "\u00e9", "B", "a"], "strings");
+		check([1, 3, 14, -2], a => a.L.sortByDescendingUseLocale(x => x), "this", [14, 3, 1, -2], "numbers");
+		check(["a", null, "b"], a => a.L.sortByDescendingUseLocale(x => x), "this", ["b", "a", null], "null");
+	});
+
+	test("sortByUseLocale", () => {
+		check([], a => a.L.sortByUseLocale(x => x), "this", [], "empty array");
+		check(["z", "\u00e9", "B", "a"], a => a.L.sortByUseLocale(x => x), "this", ["a", "B", "\u00e9", "z"], "strings");
+		check([1, 3, 14, -2], a => a.L.sortByUseLocale(x => x), "this", [-2, 1, 3, 14], "numbers");
+		check(["b", null, "a"], a => a.L.sortByUseLocale(x => x), "this", ["a", "b", null], "null");
+		let arr = [{a: "B", b: 1}, {a: "a", b: 1}, {a: "B", b: 2}];
+		arr.L.sortByUseLocale(x => x.a, -1, x => x.b);
+		checkJson(arr, '[{"a":"a","b":1},{"a":"B","b":2},{"a":"B","b":1}]', "multiple key selectors and switched direction");
 	});
 
 	test("sortNumeric", () => {
@@ -505,6 +538,18 @@ describe("Copy methods", () => {
 	test("orderByDescending", () => {
 		check([], a => a.L.orderByDescending(x => x), [], "empty array");
 		check([1, 3, 14, -2], a => a.L.orderByDescending(x => x), [14, 3, 1, -2], "non-empty array");
+	});
+
+	test("orderByDescendingUseLocale", () => {
+		check([], a => a.L.orderByDescendingUseLocale(x => x), [], "empty array");
+		check(["a", "\u00e9", "B", "z"], a => a.L.orderByDescendingUseLocale(x => x), ["z", "\u00e9", "B", "a"], "strings");
+		check([1, 3, 14, -2], a => a.L.orderByDescendingUseLocale(x => x), [14, 3, 1, -2], "numbers");
+	});
+
+	test("orderByUseLocale", () => {
+		check([], a => a.L.orderByUseLocale(x => x), [], "empty array");
+		check(["z", "\u00e9", "B", "a"], a => a.L.orderByUseLocale(x => x), ["a", "B", "\u00e9", "z"], "strings");
+		check([1, 3, 14, -2], a => a.L.orderByUseLocale(x => x), [-2, 1, 3, 14], "numbers");
 	});
 
 	test("outerJoin", () => {
@@ -772,6 +817,18 @@ describe("Void methods", () => {
 		arr = [];
 		check([1, 2, 3], a => a.L.forEach(i => arr.push(i * 2)), "this", "non-empty array");
 		checkJson(arr, "[2,4,6]", "result with non-empty array");
+	});
+});
+
+describe("Conversion", () => {
+	test("toJSON", () => {
+		assert.equal(JSON.stringify([].L), "[]", "empty array");
+		assert.equal(JSON.stringify({ list: [1, [2].L].L }), '{"list":[1,[2]]}', "nested");
+	});
+
+	test("toString", () => {
+		assert.equal([].L.toString(), "", "empty array");
+		assert.equal(`${[1, "a", 2].L}`, "1,a,2", "non-empty array");
 	});
 });
 

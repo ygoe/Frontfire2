@@ -138,7 +138,7 @@ function offCanvas(options) {
 		if (!event.target.F.parents.contains(container)) {
 			// The focused element's ancestors do not include the offCanvas, so the focus went out
 			// of the offCanvas. Bring it back.
-			container.F.queryFocusable().first.focus();
+			container.F.queryFocusable().first?.focus();
 			event.preventDefault();
 			event.stopImmediatePropagation();
 		}

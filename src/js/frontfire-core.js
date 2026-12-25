@@ -865,6 +865,7 @@
 					let parentColor = new Frontfire(parent).effectiveBackgroundColor;
 					// parentColor is opaque because it recurses until then
 					color = parentColor.blendWith(color, color.a);
+					color.a = 1;
 				}
 				else {
 					// Root element, use default white
@@ -1582,6 +1583,11 @@
 		let selected = this.select(n => Array.from(n.querySelectorAll(selector))).flat();
 
 		return new Frontfire(selected.where(element => {
+			// Elements with a negative tabindex can be focused but are not tabbable
+			let hasTabIndex = element.hasAttribute("tabindex");
+			if (hasTabIndex && element.tabIndex < 0)
+				return false;
+
 			let focusableIfVisible;
 			switch (element.nodeName.toLowerCase()) {
 				case "area":
@@ -1589,7 +1595,7 @@
 					let mapName = map.name;
 					if (!mapName || map.nodeName.toLowerCase() !== "map")
 						return false;
-					img = document.querySelector("img[usemap='#" + mapName + "']");
+					let img = document.querySelector("img[usemap='#" + mapName + "']");
 					return img && hasLayoutSize(img);
 				case "input":
 				case "select":
@@ -1601,16 +1607,19 @@
 						// However, controls within the fieldset's legend do not get disabled.
 						// Since controls generally aren't placed inside legends, we skip
 						// this portion of the check.
-						fieldset = element.closest("fieldset");
+						let fieldset = element.closest("fieldset");
 						if (fieldset)
 							focusableIfVisible = !fieldset.disabled;
 					}
 					break;
 				case "a":
-					focusableIfVisible = element.href || element.tabindex !== undefined;
+					focusableIfVisible = element.href || hasTabIndex;
+					break;
+				case "iframe":
+					focusableIfVisible = true;
 					break;
 				default:
-					focusableIfVisible = element.tabindex !== undefined;
+					focusableIfVisible = hasTabIndex || element.isContentEditable;
 					break;
 			}
 			return focusableIfVisible && hasLayoutSize(element) && isVisibilityVisible(element);

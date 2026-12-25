@@ -170,7 +170,7 @@
 				// Looks like a DataColor specification
 				let colorId = dataColorMatch[1];
 				let type = (typePrefix || "f") + dataColorMatch[2];
-				if (colorId in colorData)
+				if (Object.keys(colorData).includes(colorId))
 					return [colorId, type];
 			}
 		}

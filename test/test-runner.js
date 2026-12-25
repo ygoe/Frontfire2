@@ -1,15 +1,18 @@
 // Small test runner for the browser. The API is modelled on Node's "node:test" and "node:assert".
 //
 // A test page loads this file and calls runTests(). The test files register their tests with
-// test(), optionally grouped with describe(). The source files are tested by default, add "?build"
-// to the page URL to test the minified build files instead.
+// test(), optionally grouped with describe(). The source files are tested by default. Add these
+// parameters to the page URL to test other files:
+// - min: The minified files.
+// - singlefile: The bundle that includes all dependencies. Can be combined with min.
 
 (function () {
 	"use strict";
 
 	const testTimeoutMs = 5000;
 	const pageParams = new URLSearchParams(location.search);
-	const useBuild = pageParams.has("build");
+	const useMinified = pageParams.has("min");
+	const useSingleFile = pageParams.has("singlefile");
 	// Set by run-tests.cmd to receive the results through its web server
 	const reportId = pageParams.get("report");
 
@@ -42,11 +45,6 @@
 	function test(title, fn) {
 		tests.push({ group: groupTitles.join(" > "), title, fn, errors: [] });
 	}
-
-	// Registers a test that still needs to be written. It is listed but does not count as failure.
-	test.todo = function (title) {
-		tests.push({ group: groupTitles.join(" > "), title, isTodo: true, errors: [] });
-	};
 
 	// ==================== Assertions ====================
 
@@ -162,16 +160,22 @@
 		});
 
 		try {
-			for (let name of libraryNames) {
-				await loadScript(useBuild ? `../src/js/build/${name}.min.js` : `../src/js/${name}.js`);
+			for (let url of getLibraryUrls(libraryNames)) {
+				await loadScript(url);
 			}
 			for (let file of testFiles) {
 				await loadScript(file);
 			}
+			let globalNames = Object.keys(window);
 			for (let item of tests) {
-				if (!item.isTodo) {
-					await runTest(item);
-				}
+				await runTest(item);
+			}
+
+			// The single-file bundles do not use the strict mode, so an assignment to an undeclared
+			// variable creates a global variable there instead of raising an error
+			let newNames = Object.keys(window).filter(name => !globalNames.includes(name));
+			if (newNames.length > 0) {
+				reportError(new Error(`Global variables were created: ${newNames.join(", ")}`));
 			}
 		}
 		catch (error) {
@@ -179,10 +183,29 @@
 		}
 
 		// An empty test run must never look like a success
-		if (!tests.some(t => !t.isTodo)) {
+		if (tests.length === 0) {
 			reportError(new Error("No tests were run."));
 		}
 		showResults();
+	}
+
+	// Returns the URLs of the library files to load for the current mode.
+	function getLibraryUrls(names) {
+		let extension = useMinified ? ".min.js" : ".js";
+		if (useSingleFile) {
+			// The last file depends on all others. ArrayList and Color have no bundle of their own but
+			// are included in the largest one.
+			let name = names.at(-1);
+			if (!name.startsWith("frontfire-")) {
+				name = "frontfire-ui-complete";
+			}
+			return [`../src/js/build/${name}-singlefile${extension}`];
+		}
+		return names.map(name => {
+			// The UI source files are modules that the browser cannot load without bundling
+			let isBuildFile = useMinified ||name.startsWith("frontfire-ui-");
+			return `../src/js/${isBuildFile ? "build/" : ""}${name}${extension}`;
+		});
 	}
 
 	// Loads a script file and waits until it was executed.
@@ -233,38 +256,43 @@
 	// Shows the results in the page and sends them to run-tests.cmd if it has opened the page.
 	function showResults() {
 		let failed = tests.filter(t => t.errors.length > 0);
-		let todo = tests.filter(t => t.isTodo);
 		let isPassed = failed.length === 0 && globalErrors.length === 0;
 		let summary = [
-			`${tests.length - failed.length - todo.length} passed`,
-			`${failed.length} failed`,
-			`${todo.length} to do`
+			`${tests.length - failed.length} passed`,
+			`${failed.length} failed`
 		].join(", ");
-
-		document.title = (isPassed ? "\u2714 " : "\u2718 ") + document.title;
 
 		let style = document.createElement("style");
 		style.textContent = `
 			:root { color-scheme: light dark; }
-			body { font: 15px/1.5 sans-serif; margin: 2em; }
-			h1 { font-size: 1.5em; }
-			h2 { font-size: 1.1em; margin: 1.2em 0 0.2em; }
+			body { font: 15px/1.5 sans-serif; margin: 1em; }
+			h1 { font-size: 1.5em; line-height: 1.5; margin-top: 0; }
+			h2 { font-size: 1.1em; line-height: 1.5; margin: 1.2em 0 0.2em; }
+			a { color: light-dark(#0066cc, #66aaff); }
 			ul { list-style: none; margin: 0; padding: 0; }
 			pre { margin: 0 0 0.5em 1.5em; white-space: pre-wrap; }
 			.passed { color: light-dark(#187a18, #6fcf6f); }
-			.failed { color: light-dark(#c01818, #ff8080); }
-			.todo { color: light-dark(#707070, #a0a0a0); }`;
+			.failed { color: light-dark(#c01818, #ff8080); }`;
 		document.head.append(style);
 
-		let otherMode = document.createElement("a");
-		otherMode.href = useBuild ? location.pathname : "?build";
-		otherMode.textContent = useBuild ? "Test source files" : "Test build files";
-		let mode = document.createElement("p");
-		mode.append(`Tested ${useBuild ? "build" : "source"} files. `, otherMode);
+		let modes = document.createElement("p");
+		modes.append("Tested files:");
+		[
+			["Source", "", !useMinified && !useSingleFile],
+			["Minified", "?min", useMinified && !useSingleFile],
+			["Single file", "?singlefile", !useMinified && useSingleFile],
+			["Single file minified", "?singlefile&min", useMinified && useSingleFile]
+		].forEach(([title, query, isCurrent]) => {
+			let link = createElement(isCurrent ? "strong" : "a", "", title);
+			if (!isCurrent) {
+				link.href = location.pathname + query;
+			}
+			modes.append(" \u00a0 ", link);
+		});
 
 		document.body.append(
-			createElement("h1", isPassed ? "passed" : "failed", summary),
-			mode,
+			createElement("h1", isPassed ? "passed" : "failed", document.title + ": " + summary),
+			modes,
 			...globalErrors.map(e => createElement("pre", "failed", e)));
 
 		let lastGroup = "";
@@ -278,8 +306,8 @@
 				document.body.append(list);
 				lastGroup = item.group;
 			}
-			let state = item.isTodo ? "todo" : item.errors.length > 0 ? "failed" : "passed";
-			let symbol = { passed: "\u2714", failed: "\u2718", todo: "\u25cb" }[state];
+			let state = item.errors.length > 0 ? "failed" : "passed";
+			let symbol = { passed: "✅", failed: "❌" }[state];
 			let entry = createElement("li", state, `${symbol} ${item.title}`);
 			entry.append(...item.errors.map(e => createElement("pre", "", e)));
 			list.append(entry);

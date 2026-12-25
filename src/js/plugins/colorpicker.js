@@ -552,6 +552,7 @@ function colorPicker(options) {
 					let dc = DataColor.parseGetColor(newColor, typePrefix, container.F.dark);
 					if (dc) {
 						opt.color = new Color(dc);
+						opt.color.format = "HTML";   // Return the exact color, not a rounded HSL value
 						opt.dataColor = newColor;
 					}
 					else {
