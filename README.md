@@ -10,7 +10,7 @@ While [Frontfire version 1](https://github.com/ygoe/Frontfire1) (which as a work
 * **Core**, basically replacing jQuery, and
 * **UI**, building with plugins upon Core
 
-Frontfire is published under the [MIT licence](license.txt). Please leave a ⭐ star on this reporitory if you like or use it to help others find it, too. Thank you!
+Frontfire is published under the [MIT licence](LICENSE). Please leave a ⭐ star on this reporitory if you like or use it to help others find it, too. Thank you!
 
 
 Documentation

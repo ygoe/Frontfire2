@@ -1,6 +1,7 @@
 <# :
-@echo off & setlocal & set __args=%* & %SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -Command Invoke-Expression ('. { ' + (Get-Content -LiteralPath ""%~f0"" -Raw) + ' }' + $env:__args) & exit /b %ERRORLEVEL%
-#> Add-Type @'
+@echo off & setlocal & set __args=%* & %SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -Command Invoke-Expression ('. { ' + (Get-Content -LiteralPath ""%~f0"" -Raw) + ' }' + $env:__args)
+@exit /b %ERRORLEVEL%
+#> $ErrorActionPreference = "Stop"; Add-Type @'
 // ========== BEGIN C# CODE ==========
 
 // This script performs the following tasks:
@@ -116,7 +117,7 @@ public class App
 		Copy(@"..\src\css\build\frontfire-ui-complete.min.css*", dir);
 		dir = "doc";
 		Copy(@"..\doc\*.html", dir);
-		Copy(@"..\license.txt", dir);
+		Copy(@"..\LICENSE", dir);
 		File.WriteAllText(@"doc\version.txt", version);
 		dir = @"doc\res";
 		Copy(@"..\doc\res\*", dir);
@@ -129,7 +130,7 @@ public class App
 		UpdateFile(@"doc\*.html", @"\.\./logo", "res", true);
 		UpdateFile(@"doc\*.html", @"\.\./src/js/build", "../js-singlefile-min", true);
 		UpdateFile(@".\README.md", @"src=""logo/", @"src=""doc/res/", true);
-		UpdateFile(@".\README.md", @"\(license\.txt\)", "(doc/license.txt)", true);
+		UpdateFile(@".\README.md", @"\(LICENSE\)", "(doc/LICENSE)", true);
 
 		// Create the archive
 		Exec("7za", "a frontfire_" + version + ".zip js js-min js-singlefile js-singlefile-min css css-min doc README.md");
@@ -173,7 +174,8 @@ public class App
 		// Exit
 		Console.WriteLine("Finished.");
 		Thread.Sleep(2000);
-		// Process return codes are not supported by PowerShell with this method.
+		// Other process return codes than 0 (success) and 1 (unhandled exception) are not supported
+		// by PowerShell with this method.
 	}
 
 	private static string GetVersion(string changesFile)
@@ -333,7 +335,10 @@ public class App
 			Directory.CreateDirectory(destDir);
 		string sourceDir = Path.GetDirectoryName(source);
 		string sourceFiles = Path.GetFileName(source);
-		foreach (string file in Directory.GetFiles(sourceDir, sourceFiles))
+		string[] files = Directory.GetFiles(sourceDir, sourceFiles);
+		if (files.Length == 0)
+			throw new Exception("No files found to copy: " + source);
+		foreach (string file in files)
 		{
 			File.Copy(file, Path.Combine(destDir, Path.GetFileName(file)));
 		}
