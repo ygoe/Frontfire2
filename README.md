@@ -156,6 +156,23 @@ Building from source is **not necessary** if you just use Frontfire. In version 
 
 When building your own version, you can leave out certain modules that you don’t need so you can further reduce the file size.
 
+To create your own set of release files, run the script `pack.cmd` in the repository directory after building. It collects all files of the release archive and packs them as .zip and .7z files in the `dist` directory, replacing its previous contents. The version number and copyright year are taken from the change log (`doc/changes.html`) and updated in all source and documentation files. The script runs on Windows and requires the command-line version of [7-Zip](https://www.7-zip.org/) (`7za.exe`) in the search path.
+
+
+Testing
+-------
+The source code repository contains automated tests in the [test directory](https://github.com/ygoe/Frontfire2/tree/master/test). They run in a real browser and don’t need any additional tools or packages. ArrayList, Color and DataColor are covered comprehensively; the tests for Frontfire Core and UI cover selected parts and are still being extended.
+
+To run the tests of a single module, just open one of the `*-tests.html` files in your browser. The page also has links to test the minified and single file variants instead of the source files.
+
+To run all tests at once in Windows, use the script `test\run-tests.cmd`. It runs them in the background with an installed browser (Microsoft Edge, Google Chrome or Mozilla Firefox) and indicates the result in its exit code. These parameters can be combined:
+
+* `-Browser firefox` selects a browser (`edge`, `chrome`, `firefox`, or `all` for every installed one of them)
+* `-Min` tests the minified files
+* `-SingleFile` tests the single file variant
+
+The build output is not included in the repository. The tests for Frontfire UI and those of the minified and single file variants need it, so you have to build the files first (see above). All other tests work directly with the source files.
+
 
 Requirements
 ------------
