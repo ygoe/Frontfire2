@@ -213,3 +213,34 @@ New public CSS classes must be added as members to `doc/frontfire-ui-classes.htm
   // key: (string) The setting key.
   function getSettingValue(key) {
   ```
+
+## Test guidelines
+
+How the tests are set up and run is described in the Tests section above.
+
+### Structure and naming
+
+- Group the tests of a method, property or widget in `describe("<name>", ...)`. The test name states the behaviour in lower case and completes a sentence with the group name: `off` > `removes a one-time handler`. The name of a test where something is refused or ignored includes the condition for it (`ignores elements with a negative tabindex`).
+- Each test covers exactly one behaviour: what the code must do on one input or event, with all its required effects, which a test may check with several assertions. Parts that depend on conditions of their own, which could each be varied and tested apart, belong into tests of their own.
+- Variants of one behaviour are rows of an array that a `for` loop turns into one `test` each, with the variant in the test name.
+- Separate arrange, act and assert by blank lines, without comments that name the phases. A sequence of dependent steps, like opening and closing a widget, may stay in one test that checks the state after each step; then separate the steps by blank lines.
+- Pure functions with many input combinations, as in ArrayList, Color and DataColor, are tested in compact tables instead: one test per method, with one line per case that contains the input, the call, the expected result and a short description of the case.
+
+### Assertions
+
+- Take expected values from the documentation or compute them independently, never from what the code returns. When the code contradicts the documentation, or a value looks wrong, report it as a suspected bug instead of adopting the value.
+- Assert an effect that can be observed from outside, and its content rather than only its presence or number. Assert internal data only where nothing else shows the effect, such as event handlers that a widget must remove from the window or document.
+- Use `assert.equal` or `assert.deepEqual` rather than `assert.ok` with a comparison, so that a failure shows the actual value. Add a message to each assertion if a test has several of them.
+- Before asserting that something asynchronous did not happen, wait for a later effect of the same input that proves that it would have happened by then, not just for some time.
+
+### Test data and shared state
+
+- Keep the setup to what the behaviour needs. Put setup that several tests share into a helper function, but show the values that the expected result depends on in the test itself.
+- A test does not depend on what an earlier test left behind. It creates its own elements in `container`, removes elements that a widget has moved out of it, and restores changed globals (such as `console.warn` or the document language) in `finally`.
+- Plugin registrations cannot be undone, so each test registers its own plugin with a unique name and selector. A test with a lasting effect on all others comes last in its file, with a comment that says so.
+
+### When to add tests
+
+- A bugfix comes with a test that fails without the fix.
+- New or changed behaviour of a public member comes with tests, including boundary values, empty collections and other input that the documentation mentions.
+- After changing a script or a test, run the tests and state the result. Before a release, run them with all combinations of `-Min` and `-SingleFile` in all browsers.

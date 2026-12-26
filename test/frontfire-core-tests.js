@@ -21,66 +21,101 @@ describe("Node properties", () => {
 		"<div>text1<span>span1a</span><span>span1b</span></div>" +
 		"<div>text2<span>span2a</span><span>span2b</span></div>";
 
-	test("childNodes", ({ container }) => {
-		let childNodes = F(html).appendTo(container).childNodes;
-		assert.equal(childNodes.length, 6, "length");
-		assert.equal(childNodes.get(0).textContent, "text1", "index 0");
-		assert.equal(childNodes.get(1).textContent, "span1a", "index 1");
-		assert.equal(childNodes.get(5).textContent, "span2b", "index 5");
+	test("childNodes returns the child nodes of all selected nodes", ({ container }) => {
+		let divs = F(html).appendTo(container);
+
+		let childNodes = divs.childNodes;
+
+		assert.deepEqual(
+			childNodes.toArray().map(n => n.textContent),
+			["text1", "span1a", "span1b", "text2", "span2a", "span2b"]);
 	});
 
-	test("children", ({ container }) => {
-		let children = F(html).appendTo(container).children;
-		assert.equal(children.length, 4, "length");
-		assert.equal(children.get(0).textContent, "span1a", "index 0");
-		assert.equal(children.get(3).textContent, "span2b", "index 3");
+	test("children returns the child elements of all selected nodes", ({ container }) => {
+		let divs = F(html).appendTo(container);
+
+		let children = divs.children;
+
+		assert.deepEqual(
+			children.toArray().map(n => n.textContent),
+			["span1a", "span1b", "span2a", "span2b"]);
 	});
 
-	test("nodeNameLower", ({ container }) => {
-		assert.equal(F(html).appendTo(container).nodeNameLower, "div");
+	test("nodeNameLower returns the name in lower case", ({ container }) => {
+		let divs = F(html).appendTo(container);
+
+		assert.equal(divs.nodeNameLower, "div");
 	});
 });
 
 describe("Collection management", () => {
-	// Creates a collection of a single div element with the text "1".
-	function createCollection(container) {
-		return F("<div><span>1</span></div>").appendTo(container);
+	// Creates a collection of three nodes with the texts "1", "2" and "3".
+	function createCollection() {
+		return F("<span>1</span><span>2</span><span>3</span>");
 	}
 
-	test("add", ({ container }) => {
-		let div = createCollection(container);
-		div.add("<span>2</span>");
-		assert.equal(div.textContent, "12", "HTML string");
-		div.add(F("<span>3</span>").first);
-		assert.equal(div.textContent, "123", "Node");
+	test("add appends a node from an HTML string", () => {
+		let collection = createCollection();
+
+		collection.add("<span>4</span>");
+
+		assert.equal(collection.textContent, "1234");
 	});
 
-	test("addRange", ({ container }) => {
-		let div = createCollection(container);
-		div.addRange("<span>2</span><span>3</span>");
-		assert.equal(div.textContent, "123", "HTML string");
+	test("add appends a Node", () => {
+		let collection = createCollection();
+		let node = F("<span>4</span>").first;
+
+		collection.add(node);
+
+		assert.equal(collection.textContent, "1234");
+		assert.equal(collection.last, node, "same node");
 	});
 
-	test("insert", ({ container }) => {
-		let div = createCollection(container);
-		div.addRange("<span>2</span><span>3</span>");
-		div.insert(2, "<span>4</span>");
-		assert.equal(div.textContent, "1243", "HTML string");
-		div.insert(3, F("<span>5</span>").first);
-		assert.equal(div.textContent, "12453", "Node");
+	test("addRange appends all nodes from an HTML string", () => {
+		let collection = createCollection();
+
+		collection.addRange("<span>4</span><span>5</span>");
+
+		assert.equal(collection.textContent, "12345");
 	});
 
-	test("insertRange", ({ container }) => {
-		let div = createCollection(container);
-		div.addRange("<span>2</span><span>3</span>");
-		div.insertRange(2, "<span>4</span><span>5</span>");
-		assert.equal(div.textContent, "12453", "HTML string");
+	test("insert adds a node from an HTML string at the index", () => {
+		let collection = createCollection();
+
+		collection.insert(2, "<span>4</span>");
+
+		assert.equal(collection.textContent, "1243");
+	});
+
+	test("insert adds a Node at the index", () => {
+		let collection = createCollection();
+		let node = F("<span>4</span>").first;
+
+		collection.insert(2, node);
+
+		assert.equal(collection.textContent, "1243");
+		assert.equal(collection.get(2), node, "same node");
+	});
+
+	test("insertRange adds all nodes from an HTML string at the index", () => {
+		let collection = createCollection();
+
+		collection.insertRange(2, "<span>4</span><span>5</span>");
+
+		assert.equal(collection.textContent, "12453");
 	});
 });
 
-describe("Node selection", () => {
-	test("queryFocusable", ({ container }) => {
-		container.innerHTML = `
+describe("queryFocusable", () => {
+	// Returns the IDs of the focusable elements in the HTML code.
+	function getFocusableIds(container, html) {
+		container.innerHTML = html;
+		return F(container).queryFocusable().toArray().map(n => n.id);
+	}
+
+	test("finds enabled and visible form controls and links", ({ container }) => {
+		let ids = getFocusableIds(container, `
 			<button id="button">x</button>
 			<button disabled>x</button>
 			<button style="visibility: hidden;">x</button>
@@ -89,116 +124,152 @@ describe("Node selection", () => {
 			<fieldset disabled><input></fieldset>
 			<fieldset><select id="select"></select></fieldset>
 			<a id="link" href="#">x</a>
-			<span>x</span>`;
-		let ids = F(container).queryFocusable().toArray().map(n => n.id);
+			<span>x</span>`);
+
 		assert.deepEqual(ids, ["button", "input", "select", "link"]);
 	});
 
-	test("queryFocusable with tabindex and other focusable elements", ({ container }) => {
-		container.innerHTML = `
+	test("finds elements that are focusable through an attribute", ({ container }) => {
+		let ids = getFocusableIds(container, `
 			<div id="tabindex" tabindex="0">x</div>
-			<div tabindex="-1">x</div>
-			<button tabindex="-1">x</button>
-			<a href="#" tabindex="-1">x</a>
 			<a>x</a>
 			<a id="anchor" tabindex="0">x</a>
 			<div id="editable" contenteditable="true">x</div>
-			<div contenteditable="false">x</div>
-			<iframe id="iframe"></iframe>`;
-		let ids = F(container).queryFocusable().toArray().map(n => n.id);
-		assert.deepEqual(ids, ["tabindex", "anchor", "editable", "iframe"]);
+			<div contenteditable="false">x</div>`);
+
+		assert.deepEqual(ids, ["tabindex", "anchor", "editable"]);
 	});
 
-	test("queryFocusable with image maps", ({ container }) => {
-		container.innerHTML = `
+	test("finds iframes", ({ container }) => {
+		let ids = getFocusableIds(container, `<iframe id="iframe"></iframe>`);
+
+		assert.deepEqual(ids, ["iframe"]);
+	});
+
+	test("ignores elements with a negative tabindex", ({ container }) => {
+		let ids = getFocusableIds(container, `
+			<div tabindex="-1">x</div>
+			<button tabindex="-1">x</button>
+			<a href="#" tabindex="-1">x</a>`);
+
+		assert.deepEqual(ids, []);
+	});
+
+	test("finds the areas of image maps that are used", ({ container }) => {
+		let ids = getFocusableIds(container, `
 			<img usemap="#test-map" alt="x" style="display: block; width: 20px; height: 20px;">
 			<map name="test-map"><area id="used" href="#" shape="default" alt="x"></map>
-			<map name="unused-map"><area id="unused" href="#" shape="default" alt="x"></map>`;
-		let ids = F(container).queryFocusable().toArray().map(n => n.id);
+			<map name="unused-map"><area id="unused" href="#" shape="default" alt="x"></map>`);
+
 		assert.deepEqual(ids, ["used"]);
 	});
 });
 
 describe("DOM manipulation", () => {
-	// Creates a div element with the specified content.
-	function createDiv(container, html) {
-		return F(`<div>${html}</div>`).appendTo(container);
+	// Creates a div element that contains a span element with the text "x".
+	function createElements(container) {
+		let div = F("<div><span>x</span></div>").appendTo(container);
+		return { div, span: div.firstChild };
 	}
 
-	test("after", ({ container }) => {
-		let div = createDiv(container, "<span>1</span>");
-		let span = div.firstChild;
-		span.F.after("4");
-		span.F.after(F("<span>2</span><span>3</span>"));
-		assert.equal(div.textContent, "1234");
+	const contents = [
+		["text", () => "12"],
+		["HTML code", () => "<span>1</span><span>2</span>"],
+		["a collection", () => F("<span>1</span><span>2</span>")]
+	];
+	for (let [name, createContent] of contents) {
+		test(`after inserts ${name} after the node`, ({ container }) => {
+			let { div, span } = createElements(container);
+
+			span.after(createContent());
+
+			assert.equal(div.textContent, "x12");
+		});
+
+		test(`append inserts ${name} at the end of the node`, ({ container }) => {
+			let { div } = createElements(container);
+
+			div.append(createContent());
+
+			assert.equal(div.textContent, "x12");
+		});
+
+		test(`before inserts ${name} before the node`, ({ container }) => {
+			let { div, span } = createElements(container);
+
+			span.before(createContent());
+
+			assert.equal(div.textContent, "12x");
+		});
+
+		test(`prepend inserts ${name} at the beginning of the node`, ({ container }) => {
+			let { div } = createElements(container);
+
+			div.prepend(createContent());
+
+			assert.equal(div.textContent, "12x");
+		});
+	}
+
+	const collections = [
+		["a single node", "<span>1</span>", "1"],
+		["multiple nodes in their order", "<span>1</span><span>2</span>", "12"]
+	];
+	for (let [name, html, text] of collections) {
+		test(`appendTo moves ${name} to the end of the target`, ({ container }) => {
+			let { div } = createElements(container);
+
+			F(html).appendTo(div);
+
+			assert.equal(div.textContent, "x" + text);
+		});
+
+		test(`insertAfter moves ${name} after the target`, ({ container }) => {
+			let { div, span } = createElements(container);
+
+			F(html).insertAfter(span);
+
+			assert.equal(div.textContent, "x" + text);
+		});
+
+		test(`insertBefore moves ${name} before the target`, ({ container }) => {
+			let { div, span } = createElements(container);
+
+			F(html).insertBefore(span);
+
+			assert.equal(div.textContent, text + "x");
+		});
+
+		test(`prependTo moves ${name} to the beginning of the target`, ({ container }) => {
+			let { div } = createElements(container);
+
+			F(html).prependTo(div);
+
+			assert.equal(div.textContent, text + "x");
+		});
+	}
+
+	test("insertAfter clones the nodes for additional targets", ({ container }) => {
+		container.innerHTML = "<span>x</span><span>y</span>";
+
+		F("<span>1</span><span>2</span>").insertAfter(F(Array.from(container.children)));
+
+		assert.equal(container.textContent, "x12y12");
 	});
 
-	test("append", ({ container }) => {
-		let div = createDiv(container, "");
-		div.append("1");
-		div.append("<span>2</span>");
-		div.append(F("<span>3</span><span>4</span>"));
-		assert.equal(div.textContent, "1234");
+	test("empty removes all child nodes", ({ container }) => {
+		container.innerHTML = "text<span>span</span>";
+
+		F(container).empty();
+
+		assert.equal(container.childNodes.length, 0);
 	});
 
-	test("appendTo", ({ container }) => {
-		let div = createDiv(container, "1");
-		F("<span>2</span>").appendTo(div);
-		F("<span>3</span><span>4</span>").appendTo(div);
-		assert.equal(div.textContent, "1234");
-	});
+	test("remove removes the node from its parent", ({ container }) => {
+		container.innerHTML = "text<span>span</span>";
 
-	test("before", ({ container }) => {
-		let div = createDiv(container, "<span>4</span>");
-		let span = div.firstChild;
-		span.F.before("1");
-		span.F.before(F("<span>2</span><span>3</span>"));
-		assert.equal(div.textContent, "1234");
-	});
+		container.querySelector("span").F.remove();
 
-	test("empty", ({ container }) => {
-		let div = createDiv(container, "text<span>span</span>");
-		div.empty();
-		assert.equal(div.textContent, "");
-	});
-
-	test("insertAfter", ({ container }) => {
-		let div = createDiv(container, "<span>1</span><span>x</span>");
-		let span = div.firstChild;
-		let span2 = div.lastChild;
-		F("<span>4</span>").insertAfter(span);
-		assert.equal(div.textContent, "14x", "single target");
-		// Clones the nodes for the second target
-		F("<span>2</span><span>3</span>").insertAfter(F([span.first, span2.first]));
-		assert.equal(div.textContent, "1234x23", "multiple targets");
-	});
-
-	test("insertBefore", ({ container }) => {
-		let div = createDiv(container, "<span>4</span>");
-		let span = div.firstChild;
-		F("<span>1</span>").insertBefore(span);
-		F("<span>2</span><span>3</span>").insertBefore(span);
-		assert.equal(div.textContent, "1234");
-	});
-
-	test("prepend", ({ container }) => {
-		let div = createDiv(container, "");
-		div.prepend("1");
-		div.prepend("<span>3</span><span>2</span>");
-		div.prepend(F("<span>5</span><span>4</span>"));
-		assert.equal(div.textContent, "54321");
-	});
-
-	test("prependTo", ({ container }) => {
-		let div = createDiv(container, "4");
-		F("<span>3</span>").prependTo(div);
-		F("<span>1</span><span>2</span>").prependTo(div);
-		assert.equal(div.textContent, "1234");
-	});
-
-	test("remove", ({ container }) => {
-		let div = createDiv(container, "text<span>span</span>");
-		div.first.querySelector("span").F.remove();
-		assert.equal(div.textContent, "text");
+		assert.equal(container.innerHTML, "text");
 	});
 });

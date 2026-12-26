@@ -1,3 +1,6 @@
+// Tests of a sequence of user actions check the state after each step. The steps are separated by
+// blank lines.
+
 // Returns the number of event handlers that are registered for the window and the document.
 // Plugins must remove the handlers that they have added there.
 function countGlobalHandlers() {
@@ -26,12 +29,14 @@ function waitForEvent(element, type) {
 }
 
 // This Core property is tested here because it needs the Color class
-test("effectiveBackgroundColor", ({ container }) => {
+test("effectiveBackgroundColor blends all transparent backgrounds", ({ container }) => {
 	container.innerHTML = `
 		<div style="background: #ff0000;">
 			<div style="background: rgb(0, 0, 0, 0.5);"><span>x</span></div>
 		</div>`;
+
 	let color = F(container.querySelector("span")).effectiveBackgroundColor;
+
 	assert.deepEqual([color.r, color.g, color.b, color.a], [128, 0, 0, 1]);
 });
 
@@ -41,7 +46,9 @@ describe("Carousel", () => {
 			<div class="carousel">
 				<div><textarea class="auto-height">1\n2\n3\n4\n5\n6</textarea></div>
 			</div>`;
+
 		F(container).frontfire();
+
 		let textareaHeight = container.querySelector("textarea").getBoundingClientRect().height;
 		let stageHeight = container.querySelector(".ff-carousel").getBoundingClientRect().height;
 		assert.ok(textareaHeight > 100, "text field is enlarged");
@@ -50,17 +57,19 @@ describe("Carousel", () => {
 });
 
 describe("Color picker", () => {
-	test("returns the selected color", ({ container }) => {
-		let getColor = options => {
-			let picker = F("<div></div>").appendTo(container);
-			picker.colorPicker(options);
-			return picker.colorPicker.color;
-		};
-		assert.equal(getColor({ color: "#ff8000" }), "#ff8000", "HTML color");
-		assert.equal(getColor({ color: "hsl(120, 100%, 50%)" }), "#00ff00", "opaque HSL color");
-		assert.equal(getColor({ color: "rgb(1, 2, 3, 0.5)", withAlpha: true }), "rgb(1, 2, 3, 0.5)", "RGB color with alpha");
-		assert.equal(getColor({ color: "hsl(120, 100%, 50%, 0.5)", withAlpha: true }), "hsl(120, 100%, 50%, 0.5)", "HSL color with alpha");
-	});
+	const colorRows = [
+		["#ff8000", "#ff8000"],
+		["hsl(120, 100%, 50%)", "#00ff00"],
+		["rgb(1, 2, 3, 0.5)", "rgb(1, 2, 3, 0.5)"],
+		["hsl(120, 100%, 50%, 0.5)", "hsl(120, 100%, 50%, 0.5)"]
+	];
+	for (let [color, expected] of colorRows) {
+		test(`returns ${expected} for the initial color ${color}`, ({ container }) => {
+			F(container).colorPicker({ color, withAlpha: true });
+
+			assert.equal(F(container).colorPicker.color, expected);
+		});
+	}
 });
 
 describe("Draggable", () => {
@@ -77,32 +86,44 @@ describe("Draggable", () => {
 		return elements;
 	}
 
-	test("moves the element and removes its global event handlers", ({ container }) => {
+	test("moves the element with the pointer", ({ container }) => {
 		let [element] = createElements(container, 1);
-		let handlerCount = countGlobalHandlers();
 		let isEnded = false;
 		F(element).on("draggableend", () => isEnded = true);
+
 		dispatchPointerEvent(element, "pointerdown", 1, 10, 10);
-		assert.ok(countGlobalHandlers() > handlerCount, "handlers are added");
 		dispatchPointerEvent(element, "pointermove", 1, 60, 80);
 		dispatchPointerEvent(element, "pointerup", 1, 60, 80);
+
 		let rect = element.getBoundingClientRect();
 		assert.deepEqual([rect.left, rect.top], [50, 70], "position");
 		assert.ok(isEnded, "draggableend event");
-		assert.equal(countGlobalHandlers(), handlerCount, "handlers are removed");
 	});
 
-	test("supports dragging multiple elements at the same time", ({ container }) => {
+	test("only has global event handlers while dragging", ({ container }) => {
+		let [element] = createElements(container, 1);
+		let handlerCount = countGlobalHandlers();
+
+		dispatchPointerEvent(element, "pointerdown", 1, 10, 10);
+		assert.ok(countGlobalHandlers() > handlerCount, "while dragging");
+
+		dispatchPointerEvent(element, "pointerup", 1, 10, 10);
+		assert.equal(countGlobalHandlers(), handlerCount, "after dragging");
+	});
+
+	test("continues dragging an element when dragging another one ends", ({ container }) => {
 		let [first, second] = createElements(container, 2);
 		dispatchPointerEvent(first, "pointerdown", 1, 10, 10);
 		dispatchPointerEvent(second, "pointerdown", 2, 10, 10);
 		dispatchPointerEvent(first, "pointermove", 1, 60, 10);
 		dispatchPointerEvent(second, "pointermove", 2, 60, 10);
+
 		dispatchPointerEvent(first, "pointerup", 1, 60, 10);
 		dispatchPointerEvent(second, "pointermove", 2, 110, 10);
-		dispatchPointerEvent(second, "pointerup", 2, 110, 10);
+
 		assert.equal(first.getBoundingClientRect().left, 50, "first element");
 		assert.equal(second.getBoundingClientRect().left, 100, "second element");
+		dispatchPointerEvent(second, "pointerup", 2, 110, 10);
 	});
 });
 
@@ -110,150 +131,212 @@ describe("Dropdown", () => {
 	// The event handler for clicks outside of the dropdown is added with a short delay
 	const autoCloseDelayMs = 50;
 
-	// Creates pairs of a target button and a dropdown element.
-	function createElements(container, count) {
-		let elements = [];
-		for (let i = 0; i < count; i++) {
-			let [target, dropdown] = F("<button>Target</button><div>Dropdown</div>")
-				.appendTo(container);
-			elements.push({ target, dropdown });
-		}
-		return elements;
+	// Creates a target button and a dropdown element.
+	function createElements(container) {
+		let [target, dropdown] = F("<button>Target</button><div>Dropdown</div>").appendTo(container);
+		return { target, dropdown };
 	}
 
-	// Closes a dropdown and removes its element, which is put back into the document.
+	// Closes a dropdown if it is open and removes its element, which is put back into the document.
 	async function closeAndRemove(dropdown) {
-		let closed = waitForEvent(dropdown, "closed");
-		F(dropdown).dropdown.close();
-		await closed;
+		if (F(dropdown).dropdown.isOpen) {
+			let closed = waitForEvent(dropdown, "closed");
+			F(dropdown).dropdown.close();
+			await closed;
+		}
 		dropdown.remove();
 	}
 
-	test("closes when clicking outside, also after closing another one", async ({ container }) => {
-		let [first, second] = createElements(container, 2);
-		let handlerCount = countGlobalHandlers();
+	for (let isInside of [true, false]) {
+		let title = isInside ? "stays open when clicking inside" : "closes when clicking outside";
+		test(title, async ({ container }) => {
+			let { target, dropdown } = createElements(container);
+			let isClosed = false;
+			F(dropdown).on("close", () => isClosed = true);
+			F(dropdown).dropdown({ target });
+			await delay(autoCloseDelayMs);
+
+			dispatchPointerEvent(isInside ? dropdown : document.body, "pointerdown", 1, 0, 0);
+
+			assert.equal(isClosed, !isInside);
+			await closeAndRemove(dropdown);
+		});
+	}
+
+	test("still closes when clicking outside after closing another one", async ({ container }) => {
+		let first = createElements(container);
+		let second = createElements(container);
 		F(first.dropdown).dropdown({ target: first.target });
 		F(second.dropdown).dropdown({ target: second.target });
 		await delay(autoCloseDelayMs);
-		await closeAndRemove(first.dropdown);
-		assert.equal(F(second.dropdown).dropdown.isOpen, true, "second dropdown is still open");
+		let isClosed = false;
+		F(second.dropdown).on("close", () => isClosed = true);
 
-		let isClosing = false;
-		F(second.dropdown).on("close", () => isClosing = true);
-		let closed = waitForEvent(second.dropdown, "closed");
-		dispatchPointerEvent(second.dropdown, "pointerdown", 1, 0, 0);
-		assert.equal(isClosing, false, "click inside");
+		await closeAndRemove(first.dropdown);
+		assert.equal(isClosed, false, "after closing the first dropdown");
+
 		dispatchPointerEvent(document.body, "pointerdown", 1, 0, 0);
-		assert.equal(isClosing, true, "click outside");
-		await closed;
-		second.dropdown.remove();
-		assert.equal(countGlobalHandlers(), handlerCount, "handlers are removed");
+		assert.equal(isClosed, true, "after clicking outside");
+
+		await closeAndRemove(second.dropdown);
+	});
+
+	test("removes its global event handlers when closing", async ({ container }) => {
+		let { target, dropdown } = createElements(container);
+		let handlerCount = countGlobalHandlers();
+		F(dropdown).dropdown({ target });
+		await delay(autoCloseDelayMs);
+
+		await closeAndRemove(dropdown);
+
+		assert.equal(countGlobalHandlers(), handlerCount);
 	});
 
 	test("leaves no event handlers when closed immediately", async ({ container }) => {
-		let [{ target, dropdown }] = createElements(container, 1);
+		let { target, dropdown } = createElements(container);
 		let handlerCount = countGlobalHandlers();
 		F(dropdown).dropdown({ target });
+
 		await closeAndRemove(dropdown);
+
 		await delay(autoCloseDelayMs);
 		assert.equal(countGlobalHandlers(), handlerCount);
 	});
 
 	test("removes its event handlers after trying to open it twice", async ({ container }) => {
-		let [{ target, dropdown }] = createElements(container, 1);
+		let { target, dropdown } = createElements(container);
 		let handlerCount = countGlobalHandlers();
 		F(dropdown).dropdown({ target });
 		await delay(autoCloseDelayMs);
 		F(dropdown).dropdown({ target });
+
 		await closeAndRemove(dropdown);
+
 		assert.equal(countGlobalHandlers(), handlerCount);
 	});
 
-	test("uses the default for undefined close options", async ({ container }) => {
-		let [{ target, dropdown }] = createElements(container, 1);
-		let getHandlerTypes = () => F([window, document]).getEventListeners()
-			.filter(l => l.classList.some(c => c.startsWith("dropdown")))
-			.map(l => l.type)
-			.sort();
+	const closeOptionRows = [
+		[undefined, ["pointerdown", "resize", "visibilitychange"]],
+		[false, []]
+	];
+	for (let [value, expected] of closeOptionRows) {
+		test(`has ${expected.length} close handlers with the options set to ${value}`, async ({ container }) => {
+			let { target, dropdown } = createElements(container);
+			let options = { target, autoClose: value, closeOnResize: value, closeOnHide: value };
 
-		let value = undefined;
-		F(dropdown).dropdown({ target, autoClose: value, closeOnResize: value, closeOnHide: value });
-		await delay(autoCloseDelayMs);
-		assert.deepEqual(getHandlerTypes(), ["pointerdown", "resize", "visibilitychange"], "undefined");
-		await closeAndRemove(dropdown);
+			F(dropdown).dropdown(options);
 
-		container.append(dropdown);
-		value = false;
-		F(dropdown).dropdown({ target, autoClose: value, closeOnResize: value, closeOnHide: value });
-		await delay(autoCloseDelayMs);
-		assert.deepEqual(getHandlerTypes(), [], "false");
-		await closeAndRemove(dropdown);
-	});
+			await delay(autoCloseDelayMs);
+			let types = F([window, document]).getEventListeners()
+				.filter(l => l.classList.some(c => c.startsWith("dropdown")))
+				.map(l => l.type)
+				.sort();
+			assert.deepEqual(types, expected);
+			await closeAndRemove(dropdown);
+		});
+	}
 });
 
 describe("Modal", () => {
-	test("opens with buttons, closes and removes its event handlers", async ({ container }) => {
-		let modal = F("<div>Text <div class='buttons'><button>OK</button></div></div>")
+	// Creates a modal element with a button.
+	function createModal(container) {
+		return F("<div>Text <div class='buttons'><button>OK</button></div></div>")
 			.appendTo(container).first;
-		let handlerCount = countGlobalHandlers();
+	}
+
+	test("opens and closes with a button in it", ({ container }) => {
+		let modal = createModal(container);
+
 		F(modal).modal();
-		assert.equal(F(modal).modal.isOpen, true, "open");
-		assert.ok(countGlobalHandlers() > handlerCount, "handlers are added");
+		assert.equal(F(modal).modal.isOpen, true, "after opening");
+
 		F(modal).modal.close();
-		assert.equal(countGlobalHandlers(), handlerCount, "handlers are removed");
+		assert.equal(F(modal).modal.isOpen, false, "after closing");
+
+		modal.remove();
+	});
+
+	test("only has global event handlers while it is open", ({ container }) => {
+		let modal = createModal(container);
+		let handlerCount = countGlobalHandlers();
+
+		F(modal).modal();
+		assert.ok(countGlobalHandlers() > handlerCount, "after opening");
+
+		F(modal).modal.close();
+		assert.equal(countGlobalHandlers(), handlerCount, "after closing");
+
 		modal.remove();
 	});
 });
 
 describe("Off-canvas", () => {
-	test("closes with the Escape key and removes its event handlers", async ({ container }) => {
-		let panel = F("<div><button>Button</button></div>").appendTo(container).first;
-		let handlerCount = countGlobalHandlers();
+	// Creates a panel with the HTML content, opens it and waits until it is open.
+	async function openPanel(container, html) {
+		let panel = F(`<div>${html}</div>`).appendTo(container).first;
 		let opened = waitForEvent(panel, "open");
 		F(panel).offCanvas({ transitionTime: 20 });
 		await opened;
-		assert.equal(F(panel).offCanvas.isOpen, true, "open");
+		return panel;
+	}
 
+	// Closes a panel and waits until it is closed.
+	async function closePanel(panel) {
 		let closed = waitForEvent(panel, "close");
-		F(document).trigger("keydown", { key: "Escape" }, null, KeyboardEvent);
+		F(panel).offCanvas.close();
 		await closed;
-		assert.equal(F(panel).offCanvas.isOpen, false, "closed");
-		assert.equal(countGlobalHandlers(), handlerCount, "handlers are removed");
+	}
+
+	function pressEscape() {
+		F(document).trigger("keydown", { key: "Escape" }, null, KeyboardEvent);
+	}
+
+	test("closes with the Escape key", async ({ container }) => {
+		let panel = await openPanel(container, "<button>Button</button>");
+		let closed = waitForEvent(panel, "close");
+
+		pressEscape();
+
+		await closed;
+		assert.equal(F(panel).offCanvas.isOpen, false);
 		panel.remove();
 	});
 
-	test("keeps another panel closable when closing one", async ({ container }) => {
-		let [first, second] = F("<div><button>1</button></div><div><button>2</button></div>")
-			.appendTo(container);
+	test("removes its global event handlers when closing", async ({ container }) => {
 		let handlerCount = countGlobalHandlers();
-		for (let panel of [first, second]) {
-			let opened = waitForEvent(panel, "open");
-			F(panel).offCanvas({ transitionTime: 20 });
-			await opened;
-		}
+		let panel = await openPanel(container, "<button>Button</button>");
 
-		let closed = waitForEvent(first, "close");
-		F(first).offCanvas.close();
-		await closed;
-		assert.equal(F(second).offCanvas.isOpen, true, "second panel is still open");
+		await closePanel(panel);
 
-		closed = waitForEvent(second, "close");
-		F(document).trigger("keydown", { key: "Escape" }, null, KeyboardEvent);
+		assert.equal(countGlobalHandlers(), handlerCount);
+		panel.remove();
+	});
+
+	test("still closes with the Escape key after closing another one", async ({ container }) => {
+		let first = await openPanel(container, "<button>1</button>");
+		let second = await openPanel(container, "<button>2</button>");
+
+		await closePanel(first);
+		assert.equal(F(second).offCanvas.isOpen, true, "after closing the first panel");
+
+		let closed = waitForEvent(second, "close");
+		pressEscape();
 		await closed;
-		assert.equal(countGlobalHandlers(), handlerCount, "handlers are removed");
+		assert.equal(F(second).offCanvas.isOpen, false, "after pressing Escape");
+
 		first.remove();
 		second.remove();
 	});
 
-	test("does not fail without focusable elements", async ({ container }) => {
-		let [button, panel] = F("<button>Outside</button><div>Text</div>").appendTo(container);
-		let opened = waitForEvent(panel, "open");
-		F(panel).offCanvas({ transitionTime: 20 });
-		await opened;
-		F(button).trigger("focusin", { bubbles: true });
-		let closed = waitForEvent(panel, "close");
-		F(panel).offCanvas.close();
-		await closed;
+	test("keeps open without focusable elements when the focus moves outside", async ({ container }) => {
+		let button = F("<button>Outside</button>").appendTo(container);
+		let panel = await openPanel(container, "Text");
+
+		// An error in the event handler lets the test fail
+		button.trigger("focusin", { bubbles: true });
+
+		assert.equal(F(panel).offCanvas.isOpen, true);
+		await closePanel(panel);
 		panel.remove();
 	});
 });
